@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第I編 技術仕様書 — Oracle AI Database 26ai</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html">表紙・構成</a>
+  <a href="00_beginner_guide.html">第0編 初心者向け解説</a>
+  <a href="01_technical_spec.html" class="current">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">PART I / TECHNICAL SPECIFICATION</p>
+  <h1>第I編　技術仕様書<br><span style="font-size:18px">Oracle AI Database 26ai（23.26.x）</span></h1>
+  <table>
+    <tr><th>文書番号</th><td>ORA-SPEC-2026-01／v1.0／2026-09-19</td></tr>
+    <tr><th>対象</th><td>Oracle AI Database 26ai を主対象とし、Oracle Database 19c／21c／23ai の差分を併記</td></tr>
+    <tr><th>構成</th><td>全 26 章。各章末に「制約事項・注意点」と、必要に応じ <span class="tag mss">SQL Server との違い</span> を付す</td></tr>
+    <tr><th>確度表記</th><td><span class="tag ok">公式</span> Oracle 公式ドキュメント記載／<span class="tag dt">参考</span> 公式以外の一次情報／<span class="tag na">未確認</span> 公開情報で確定できず</td></tr>
+    <tr><th>出典参照</th><td>本文中の <span class="src">S01</span> 等は別冊 出典一覧表の番号に対応</td></tr>
+  </table>
+</div>
+
+<div class="toc">
+<h2>目次</h2>
+<ol>
+<li><a href="#c1">製品概要とリリース体系</a></li>
+<li><a href="#c2">サポートライフサイクルとパッチ適用</a></li>
+<li><a href="#c3">エディションと提供形態</a></li>
+<li><a href="#c4">ライセンス体系とオプション</a></li>
+<li><a href="#c5">アーキテクチャ全体像</a></li>
+<li><a href="#c6">メモリ構造</a></li>
+<li><a href="#c7">プロセス構造と接続方式</a></li>
+<li><a href="#c8">物理記憶域構造</a></li>
+<li><a href="#c9">論理記憶域構造</a></li>
+<li><a href="#c10">マルチテナント（CDB／PDB）</a></li>
+<li><a href="#c11">トランザクションと同時実行制御</a></li>
+<li><a href="#c12">UNDO・REDO とリカバリ機構</a></li>
+<li><a href="#c13">データ型と上限</a></li>
+<li><a href="#c14">スキーマオブジェクト</a></li>
+<li><a href="#c15">SQL・PL/SQL・開発機能</a></li>
+<li><a href="#c16">オプティマイザと統計情報</a></li>
+<li><a href="#c17">性能機能（キャッシュ・In-Memory・並列・True Cache）</a></li>
+<li><a href="#c18">AI Vector Search</a></li>
+<li><a href="#c19">多モデル機能（JSON・グラフ・空間・Text）</a></li>
+<li><a href="#c20">バックアップ・リカバリとデータ移送</a></li>
+<li><a href="#c21">高可用性と分散</a></li>
+<li><a href="#c22">セキュリティ</a></li>
+<li><a href="#c23">ネットワークと接続管理</a></li>
+<li><a href="#c24">管理・監視・診断</a></li>
+<li><a href="#c25">非推奨・廃止機能とアップグレード</a></li>
+<li><a href="#c26">SQL Server 詳細対照</a></li>
+</ol>
+</div>
+
+<h2 id="c1">1. 製品概要とリリース体系</h2>
+
+<h3>1.1 製品名とリリースの位置づけ</h3>
+<p>2025 年 10 月、Oracle は <b>Oracle Database 23ai</b> を <b>Oracle AI Database 26ai</b> として置き換えました。製品名の「Database」の前に「AI」が付き、以後のリリースもこの命名を継承します <span class="src">S05</span>。26ai は 23ai と同一のコード系列（基底リリース 23）であり、<b>23ai のロングターム・サポート・リリース（LTS）資格をそのまま引き継ぎます</b> <span class="src">S05</span>。</p>
+
+<h3>1.2 バージョン番号の構造</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">表記</th><th>意味</th><th style="width:230px">例</th></tr></thead>
+<tbody>
+<tr><td>第 1 桁</td><td>基底リリース（23ai と同一コードのため 23 固定）</td><td><code>23</code>.26.1</td></tr>
+<tr><td>第 2 桁</td><td>リリース年（西暦下 2 桁）</td><td>23.<code>26</code>.1</td></tr>
+<tr><td>第 3 桁</td><td>その年の四半期 Release Update（0＝2025-10、1＝2026-01、2＝2026-04、3＝2026-07）</td><td>23.26.<code>1</code></td></tr>
+<tr><td><code>VERSION</code></td><td>従来どおり <code>major.0.0.0.0</code> 形式</td><td><code>23.0.0.0.0</code></td></tr>
+<tr><td><code>VERSION_FULL</code></td><td><b>5 セグメント化</b>：基底・年・RU 四半期・MRP・recut</td><td><code>23.26.0.24.03</code></td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>互換性影響。</b><code>VERSION_FULL</code> の桁構成が 19c までの <code>19.8.0.0.0</code> 形式と異なるため、<b>版数を文字列で解析している監視・構成管理・インベントリのスクリプトは改修が必要</b>です <span class="src">S06</span>。</p></div>
+
+<h3>1.3 リリース更新（RU）の履歴</h3>
+<table class="tbl">
+<thead><tr><th style="width:150px">RU バージョン</th><th style="width:150px">提供時期</th><th>位置づけ</th></tr></thead>
+<tbody>
+<tr><td>23.3.0</td><td>2023-04</td><td>23c／23ai の初期リリース（クラウド先行）</td></tr>
+<tr><td>23.4 〜 23.9</td><td>2024-05 〜 2025-07</td><td>23ai 期の四半期 RU（23.5＝2024-07、23.6＝2024-10、23.7＝2025-01、23.8＝2025-04、23.9＝2025-07）<span class="src">S58</span></td></tr>
+<tr><td>23.26.0</td><td>2025-10</td><td><b>Oracle AI Database 26ai の初回</b>。23ai 環境はこの RU 適用で 26ai になる <span class="src">S05</span></td></tr>
+<tr><td>23.26.1</td><td>2026-01</td><td><b>オンプレミス Linux x86-64 Enterprise Edition の GA（2026-01-27）</b>。23.3.0 から数えて 8 番目の RU <span class="src">S08</span></td></tr>
+<tr><td>23.26.2 / 23.26.3</td><td>2026-04 / 2026-07</td><td>以降の四半期 RU <span class="src">S58</span></td></tr>
+</tbody>
+</table>
+
+<h3>1.4 26ai の主要新機能（領域別サマリ）</h3>
+<table class="tbl">
+<thead><tr><th style="width:170px">領域</th><th>主な機能 <span class="src">S01</span></th></tr></thead>
+<tbody>
+<tr><td>AI Vector Search</td><td>VECTOR 型（DENSE／SPARSE／BINARY）、HNSW・IVF 索引、ハイブリッドベクトル索引、スカラー量子化 HNSW、RAC での分散・複製 HNSW、ONNX モデルのファーストクラスオブジェクト化、ベクトルメモリの弾力管理</td></tr>
+<tr><td>Select AI／AI 連携</td><td>Select AI（自然言語からの SQL 生成）、Private AI Services Container（埋め込み生成・再ランク・分類をコンテナで実行）</td></tr>
+<tr><td>アプリ開発</td><td>JSON Relational Duality View の拡張、JSON Collection、JSON Schema、BOOLEAN 型、<code>IF [NOT] EXISTS</code>、<code>QUALIFY</code>、<code>GROUP BY ALL</code>／別名・位置指定、Table Value Constructor、FROM 句なし SELECT、Data Use Case Domains、Schema Annotations、SQL Transpiler、MLE（JavaScript）、SQL/PGQ プロパティグラフ、TxEventQ の Kafka API、Redis 互換</td></tr>
+<tr><td>OLTP／コア</td><td>Lock-Free Reservation、Wide Tables（4096 列）、Priority Transactions、Sessionless Transactions、Assertion 制約、Partition by Expression、ブロックチェーン表の拡張、PDB 単位のシステムタイムゾーン</td></tr>
+<tr><td>可用性</td><td>True Cache、Globally Distributed Database の Raft レプリケーション、ディレクトリベースシャーディング、PDB 単位 Data Guard（DGPDB）の強化、RMAN の不変バックアップ、RAC 二段階ローリング更新</td></tr>
+<tr><td>セキュリティ</td><td>SQL Firewall の本体同梱、TLS 1.3、耐量子暗号、AES-XTS による TDE 表領域暗号化、列レベルのオブジェクト監査、パスワード長拡張、多要素認証、スキーマ権限</td></tr>
+<tr><td>運用・診断</td><td>統合メモリ管理、Network Monitor（NMON）、Oracle Update Advisor、SQL Diagnostic Report、AutoUpgrade の RU アップグレード対応、Gold Image ベースの out-of-place パッチ適用</td></tr>
+</tbody>
+</table>
+
+<h3>1.5 制約事項・注意点</h3>
+<ul>
+<li>26ai の一般提供はプラットフォームごとに段階的です。本書作成時点で確認できるのは <b>Linux x86-64 の Enterprise Edition（2026-01-27 GA）</b>で、他プラットフォームの GA 日は <span class="tag na">未確認</span> です <span class="src">S08</span>。</li>
+<li>機能の可用性は「エディション」「オプション購入」「デプロイ形態（オンプレ／Base DB／Exadata／Autonomous）」の三次元で決まります。新機能一覧に載っていても自環境で使えるとは限りません <span class="src">S13</span>。</li>
+</ul>
+
+<h2 id="c2">2. サポートライフサイクルとパッチ適用</h2>
+
+<h3>2.1 サポート期限</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">リリース</th><th style="width:140px">Premier Support</th><th style="width:200px">Extended Support</th><th>補足</th></tr></thead>
+<tbody>
+<tr><td>Oracle Database 19c</td><td>2029-12-31</td><td>2030-01-01 〜 2032-12-31</td><td>2024-11-19 の MOS Note 742060.1 更新で延長。2027-05-01 以降は AIX／zLinux／HP-UX／Solaris／Windows 向けの Java 8 関連サードパーティ更新が対象外（OJVM・ORDS・内部 Java は対象外ではない）<span class="src">S04</span></td></tr>
+<tr><td>Oracle Database 21c</td><td>2027-07-31</td><td>なし</td><td>イノベーションリリースのため Extended なし <span class="src">S04</span></td></tr>
+<tr><td>Oracle Database 23ai ／ Oracle AI Database 26ai</td><td>2031-12-31</td><td><span class="tag na">TBD</span></td><td>23ai の Premier は 2029-12-31 から 2 年延長。パッチ提供終了は 2032-12-31 と案内された経緯がある <span class="src">S04</span></td></tr>
+</tbody>
+</table>
+<p>Oracle の Lifetime Support Policy は Premier（5 年）／Extended（最大 3 年、LTS のみ有償）／Sustaining（無期限だが新規パッチ・新規認定なし）の 3 段構成です <span class="src">S03</span>。</p>
+
+<h3>2.2 パッチ適用モデル</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">種別</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>Release Update（RU）</td><td>四半期ごと（1・4・7・10 月）。機能追加とバグ修正を含む累積パッチ。26ai では RU の適用が「バージョンアップ」そのものを兼ねる <span class="src">S05</span></td></tr>
+<tr><td>Monthly Recommended Patch（MRP）</td><td>RU の間に提供される推奨修正の束。<code>VERSION_FULL</code> の第 4 セグメントに反映 <span class="src">S06</span></td></tr>
+<tr><td>datapatch</td><td>バイナリ適用後に DB 内部のディクショナリへ変更を反映するコマンド。26ai では<b>パッチ適用中のセッションブロッキング挙動が変更</b> <span class="src">S06</span></td></tr>
+<tr><td>Gold Image ベースの out-of-place パッチ適用</td><td>26ai の新方式。従来の OPatch／OPatchAuto による out-of-place パッチ適用は<b>非推奨</b> <span class="src">S06</span></td></tr>
+</tbody>
+</table>
+
+<h3>2.3 アップグレード経路</h3>
+<table class="tbl">
+<thead><tr><th style="width:240px">現行リリース</th><th>26ai への経路 <span class="src">S07</span></th></tr></thead>
+<tbody>
+<tr><td>23ai（23.3〜23.9）</td><td><b>アップグレード不要。</b>RU 23.26.x を適用すれば 26ai となる <span class="src">S05</span></td></tr>
+<tr><td>21c／19c（全リリース）</td><td>直接アップグレード可能</td></tr>
+<tr><td>18c／12.2.0.1〜12.2.0.4</td><td>直接不可。<b>21c を経由</b>してから 26ai へ</td></tr>
+<tr><td>12.1.0.1／12.1.0.2／11.2.0.3／11.2.0.4</td><td>12.2 → 21c → 26ai の二段階経由</td></tr>
+<tr><td>11.2.0.1〜0.2／11.1／10.2 以前</td><td>直接不可。複数段階の経由が必要</td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>アップグレード手段の廃止。</b>26ai では <b>AutoUpgrade と Replay Upgrade のみが対応手段</b>で、DBUA・Parallel Upgrade Utility（<code>dbupgrade</code>／<code>catctl.pl</code>）・その他の手動アップグレード手順は<b>すべて廃止</b>されました（オンプレ・クラウド・ハイブリッドを問わず）<span class="src">S06</span>。既存の移行手順書は全面改訂が必要です。</p></div>
+
+<h3>2.4 制約事項・注意点</h3>
+<ul>
+<li>23ai と 26ai は同一コード系列のため、23ai 向けの動作認定は再取得不要とされています <span class="src">S05</span>。一方、19c からの移行は通常のアップグレード扱いです。</li>
+<li>Extended Support の 23ai／26ai 側終了日は MOS Note 742060.1 上で TBD のままであり <span class="tag na">未確認</span> です <span class="src">S04</span>。長期計画では Premier 終了（2031-12-31）を基準に置くのが安全です。</li>
+</ul>
+
+<h2 id="c3">3. エディションと提供形態</h2>
+
+<h3>3.1 エディション一覧</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">エディション</th><th>主な制限・特徴</th></tr></thead>
+<tbody>
+<tr><td>Enterprise Edition（EE）</td><td>制限なしの土台。RAC・Multitenant・Partitioning・In-Memory・Advanced Security・Advanced Compression・Active Data Guard・Diagnostics／Tuning Pack 等は<b>個別オプション</b> <span class="src">S13</span></td></tr>
+<tr><td>Standard Edition 2（SE2）</td><td>ソケット数 2 まで、DB が使用する CPU スレッドは 16 まで。<b>19c 以降 RAC 非対応</b>。Partitioning／In-Memory／Data Guard／各種管理パックは利用不可 <span class="src">S12</span></td></tr>
+<tr><td>Oracle AI Database Free</td><td>2 コア／2GB RAM／ユーザーデータ 12GB、1 論理環境に 1 インストール。超過時 <code>ORA-12954</code>／<code>ORA-00442</code> <span class="src">S11</span></td></tr>
+<tr><td>Enterprise Edition on Engineered Systems（EE-ES）</td><td>Exadata 等の専用機向け。Automatic Indexing、Automatic Zone Maps、SQL Quarantine、Real-Time Statistics 等の<b>Exadata 限定機能</b>を含む <span class="src">S13</span></td></tr>
+</tbody>
+</table>
+
+<h3>3.2 提供形態</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">形態</th><th>特徴とオプション同梱範囲 <span class="src">S13</span></th></tr></thead>
+<tbody>
+<tr><td>オンプレミス</td><td>EE／SE2／Free。オプションは個別購入</td></tr>
+<tr><td>Base Database Service（OCI）</td><td>SE／EE／EE-HP（In-Memory・Advanced Compression・Advanced Security 同梱）／EE-EP（Active Data Guard・Partitioning・OLAP 含む全オプション）の階層</td></tr>
+<tr><td>Exadata Database Service（OCI／Cloud@Customer）</td><td>EE の全オプション＋Exadata 固有機能を同梱</td></tr>
+<tr><td>Autonomous AI Database</td><td>自律運用型。<code>VECTOR_MEMORY_SIZE</code> 等は自動調整、<code>RESULT_CACHE_MODE</code> の既定が <code>FORCE</code> など<b>オンプレと既定値が異なる</b> <span class="src">S51</span></td></tr>
+</tbody>
+</table>
+
+<h3>3.3 エディション別の主要機能可否（抜粋）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:250px">機能</th><th style="width:90px">SE2</th><th style="width:110px">EE</th><th>備考 <span class="src">S13</span></th></tr></thead>
+<tbody>
+<tr><td>Real Application Clusters（RAC）</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償オプション</span></td><td>19c 以降 SE2 では非サポート</td></tr>
+<tr><td>Multitenant（4 個以上の PDB）</td><td>最大 3 PDB</td><td><span class="tag dt">有償オプション</span></td><td>オプションなしでも 3 PDB までは利用可</td></tr>
+<tr><td>Partitioning</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償オプション</span></td><td>—</td></tr>
+<tr><td>Database In-Memory</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償オプション</span></td><td>Base Level（16GB 上限）は EE で利用可 <span class="src">S50</span></td></tr>
+<tr><td>Data Guard（REDO 適用）</td><td><span class="tag na">不可</span></td><td><span class="tag ok">標準</span></td><td>読み取り利用・Far Sync は Active Data Guard（有償）</td></tr>
+<tr><td>Advanced Security（TDE 列暗号化・Data Redaction）</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償オプション</span></td><td>表領域 TDE の扱いは提供形態により異なる</td></tr>
+<tr><td>Database Vault／Label Security</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償オプション</span></td><td>—</td></tr>
+<tr><td>SQL Firewall</td><td colspan="2"><span class="tag ok">26ai で本体同梱</span></td><td>従来は Database Vault 等が前提だった <span class="src">S01</span></td></tr>
+<tr><td>Diagnostics Pack（AWR／ASH／ADDM）</td><td><span class="tag na">不可</span></td><td><span class="tag dt">有償パック</span></td><td>Tuning Pack は Diagnostics Pack が前提</td></tr>
+<tr><td>Machine Learning／Spatial・Graph</td><td colspan="2"><span class="tag ok">追加ライセンス不要</span></td><td>かつての Advanced Analytics／Spatial and Graph オプションは無償化済み</td></tr>
+<tr><td>Automatic Indexing</td><td><span class="tag na">不可</span></td><td><span class="tag na">Exadata 限定</span></td><td>EE-ES（エンジニアドシステム）でのみ利用可</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>3.4 制約事項・注意点</h3>
+<ul>
+<li>上表は Licensing Information User Manual の記載に基づく要約です。<b>最終的な可否と数量は契約書および同マニュアルの最新版で確認する必要があります</b> <span class="src">S13</span>。</li>
+<li>SE2 の 16 スレッド制限は製品側で強制されるため、CPU を増やしても DB は使い切りません。サイジング時は <b>SE2 が 16 スレッド相当で足りるか</b>が EE 採否の判断軸になります <span class="src">S12</span>。</li>
+</ul>
+
+<h2 id="c4">4. ライセンス体系とオプション</h2>
+
+<h3>4.1 メトリック</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">メトリック</th><th>数え方</th><th style="width:220px">最低数量</th></tr></thead>
+<tbody>
+<tr><td>Processor</td><td>物理コア数 × コアファクター（x86 は 0.5）</td><td>—</td></tr>
+<tr><td>Named User Plus（NUP）</td><td>データベースにアクセスする人・機器の数</td><td>EE：プロセッサあたり 25 NUP／SE2：サーバあたり 10 NUP <span class="src">S60</span></td></tr>
+</tbody>
+</table>
+<p>米国価格表（2026-08-03 版）の公開値は EE が Processor 47,500 USD／NUP 950 USD、SE2 が Processor 17,500 USD／NUP 350 USD です <span class="tag dt">参考</span> <span class="src">S60</span>。日本円価格は Oracle 日本の価格表 PDF に掲載されていますが、本調査環境からは取得できず <span class="tag na">未確認</span> です。</p>
+
+<h3>4.2 主なオプションと管理パック</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">オプション／パック</th><th>主な機能</th></tr></thead>
+<tbody>
+<tr><td>Oracle Multitenant</td><td>4 個以上の PDB、PDB クローン・リフレッシュ・スナップショットカルーセル、CDB フリート管理</td></tr>
+<tr><td>Real Application Clusters／RAC One Node</td><td>複数インスタンスによる同時アクセス、オンラインリロケーション</td></tr>
+<tr><td>Partitioning</td><td>レンジ／リスト／ハッシュ／コンポジット、パーティション単位の保守</td></tr>
+<tr><td>Database In-Memory</td><td>列指向の IM Column Store、In-Memory 集計、Automatic In-Memory</td></tr>
+<tr><td>Advanced Compression</td><td>Advanced Row Compression、LOB 圧縮、RMAN／Data Guard 転送圧縮、ILM／ヒートマップ</td></tr>
+<tr><td>Advanced Security</td><td>TDE（列）、Data Redaction、ネットワーク暗号化の一部</td></tr>
+<tr><td>Database Vault／Label Security</td><td>職務分離・領域（realm）制御／行ラベルによる強制アクセス制御</td></tr>
+<tr><td>Active Data Guard</td><td>スタンバイの読み取り利用、Far Sync、DML リダイレクト、自動ブロック修復</td></tr>
+<tr><td>Diagnostics Pack／Tuning Pack</td><td>AWR・ASH・ADDM・性能画面／SQL Tuning Advisor・SQL Access Advisor・自動 SQL チューニング</td></tr>
+<tr><td>OLAP／Real Application Testing</td><td>多次元分析／Database Replay・SQL Performance Analyzer</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 コンプライアンス上の要注意点</h3>
+<div class="warn">
+<p><b>(1) 使用実績が記録される。</b><code>DBA_FEATURE_USAGE_STATISTICS</code> に機能の使用履歴が残ります。検証目的で 1 回パーティション表を作った、AWR レポートを 1 回取得した、という操作も記録され、監査時の指摘対象になり得ます。</p>
+<p><b>(2) 仮想化。</b>Oracle はソフトパーティショニング（VMware の vCPU 制限等）をライセンス数量の根拠として原則認めておらず、ホストやクラスタ全体が課金対象と主張される場合があります。設計段階で調達・法務と Oracle 正規窓口の確認が必要です。</p>
+<p><b>(3) 既定で有効な自動タスク。</b>自動 SQL チューニングアドバイザなど、Tuning Pack を前提とする自動タスクが有効なまま運用されているケースがあります。パック未購入の環境では <code>DBMS_AUTO_TASK_ADMIN</code> で無効化する運用が必要です。</p>
+</div>
+
+<h3>4.4 制約事項・注意点</h3>
+<ul>
+<li>本章は公開情報の整理であり、契約解釈を保証しません。金額影響が大きい判断は Oracle 正規窓口の回答を根拠にしてください。</li>
+<li>クラウド（Base DB／Exadata／Autonomous）はサービス階層にオプションが同梱されるため、オンプレの「買っていない＝使えない」とは前提が異なります <span class="src">S13</span>。</li>
+</ul>
+
+<h2 id="c5">5. アーキテクチャ全体像</h2>
+
+<h3>5.1 インスタンスとデータベース</h3>
+<p>Oracle の「データベース」はディスク上のファイル集合（データファイル・制御ファイル・REDO ログファイル）を指し、「インスタンス」は SGA とバックグラウンドプロセス群というメモリ上の実体を指します。<b>1 インスタンスが扱うデータベースは 1 つ</b>で、RAC の場合のみ 1 データベースに複数インスタンスが対応します <span class="src">S34</span><span class="src">S37</span>。</p>
+<div class="fig">                    ┌──────────────── インスタンス ────────────────┐
+  クライアント ──▶ │  SGA（バッファキャッシュ／共有プール／REDO ログバッファ／ │
+   （Oracle Net）  │       ラージプール／In-Memory 領域／ベクトルプール …）    │
+                   │  バックグラウンドプロセス（DBW・LGWR・CKPT・SMON・PMON …）│
+                   └───────┬───────────────────────────┘
+                                   │
+                    ┌───────┴──── データベース（CDB）────────────┐
+                    │  制御ファイル ／ REDO ログ ／ アーカイブ REDO ログ         │
+                    │  CDB$ROOT ／ PDB$SEED ／ PDB1 … PDBn（各 PDB にデータファイル）│
+                    └──────────────────────────────────────┘</div>
+
+<h3>5.2 起動・停止の状態遷移</h3>
+<table class="tbl">
+<thead><tr><th style="width:170px">状態／コマンド</th><th>内容 <span class="src">S34</span></th></tr></thead>
+<tbody>
+<tr><td>NOMOUNT</td><td>初期化パラメータを読み、SGA 確保とバックグラウンドプロセス起動。DB 作成や制御ファイル再作成時に使用</td></tr>
+<tr><td>MOUNT</td><td><code>CONTROL_FILES</code> の制御ファイルを読み、DB と関連付け。リストア・リカバリ、ARCHIVELOG 切替時に使用</td></tr>
+<tr><td>OPEN</td><td>データファイル・REDO ログをオープンし利用可能に</td></tr>
+<tr><td>SHUTDOWN NORMAL</td><td>全接続の切断を待つ（既定）</td></tr>
+<tr><td>SHUTDOWN TRANSACTIONAL</td><td>実行中トランザクションの完了を待つ</td></tr>
+<tr><td>SHUTDOWN IMMEDIATE</td><td>SQL を中断し未コミットをロールバック。チェックポイントを取得して停止</td></tr>
+<tr><td>SHUTDOWN ABORT</td><td>即時停止。チェックポイントを取らず、次回起動時にインスタンスリカバリが走る</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 パラメータファイル</h3>
+<ul>
+<li><b>SPFILE</b>（バイナリ、サーバ側。<code>ALTER SYSTEM ... SCOPE=SPFILE|MEMORY|BOTH</code> で管理）が推奨 <span class="src">S34</span>。</li>
+<li><b>PFILE</b>（テキスト <code>init&lt;SID&gt;.ora</code>）は互換用途。</li>
+<li>パラメータは<b>静的</b>（再起動要：<code>DB_BLOCK_SIZE</code>・<code>COMPATIBLE</code> など）と<b>動的</b>（<code>ALTER SYSTEM</code>／<code>ALTER SESSION</code>）に分かれ、さらに<b>PDB で変更可能かどうか</b>が属性として定義されています <span class="src">S21</span>。</li>
+</ul>
+
+<h3>5.4 読み取り専用インスタンス</h3>
+<p><code>INSTANCE_MODE=READ_ONLY</code> の読み取り専用インスタンスは問い合わせのみを処理し、REDO を生成しません。読み書きインスタンスが開いた DB に対してのみオープンでき、チェックポイント・アーカイバ等の一部プロセスが不要になります <span class="src">S34</span>。</p>
+
+<h3>5.5 制約事項・注意点</h3>
+<ul>
+<li>Oracle Home は 21c 以降<b>読み取り専用 Oracle ホーム</b>が既定的な構成となり、可変ファイルは Oracle Base Home 配下に分離されます <span class="src">S06</span><span class="src">S34</span>。従来の <code>$ORACLE_HOME/dbs</code> 前提の運用スクリプトは確認が必要です。</li>
+<li>診断情報は <b>ADR</b>（<code>ADR_BASE/diag/rdbms/DB_NAME/SID</code>）に集約され、アラートログ・attention log・DDL log・トレース・インシデントが格納されます <span class="src">S34</span>。</li>
+</ul>
+
+<h2 id="c6">6. メモリ構造</h2>
+
+<h3>6.1 SGA コンポーネント</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">コンポーネント</th><th>役割 <span class="src">S26</span></th><th style="width:210px">主な制御パラメータ</th></tr></thead>
+<tbody>
+<tr><td>データベースバッファキャッシュ</td><td>データブロックのキャッシュ。DEFAULT／KEEP／RECYCLE プール、ブロックサイズ別プール、Flash Cache 拡張、PMEM バッファ</td><td><code>DB_CACHE_SIZE</code>／<code>DB_KEEP_CACHE_SIZE</code>／<code>DB_nK_CACHE_SIZE</code></td></tr>
+<tr><td>共有プール</td><td>ライブラリキャッシュ（共有 SQL 領域・実行計画）、ディクショナリキャッシュ、サーバ結果キャッシュ、予約プール（5KB 超の連続確保）</td><td><code>SHARED_POOL_SIZE</code>／<code>RESULT_CACHE_MAX_SIZE</code></td></tr>
+<tr><td>REDO ログバッファ</td><td>REDO エントリの循環バッファ。16 CPU ごとに 1 ストランド、1 ストランド 2MB、最低 2 ストランド</td><td><code>LOG_BUFFER</code>（既定 2MB〜32MB の範囲で自動）</td></tr>
+<tr><td>ラージプール</td><td>共有サーバの UGA、パラレル実行メッセージ、RMAN の I/O バッファ、Fast Ingest のバッファ</td><td><code>LARGE_POOL_SIZE</code></td></tr>
+<tr><td>Java プール／Streams プール</td><td>JVM 用／Advanced Queuing・GoldenGate 用</td><td><code>JAVA_POOL_SIZE</code>／<code>STREAMS_POOL_SIZE</code></td></tr>
+<tr><td>固定 SGA</td><td>内部管理領域（サイズは Oracle が決定）</td><td>—</td></tr>
+<tr><td>In-Memory 領域</td><td>IM 列ストア（有償オプション。Base Level は 16GB まで）</td><td><code>INMEMORY_SIZE</code>／<code>INMEMORY_FORCE</code></td></tr>
+<tr><td>ベクトルプール</td><td>HNSW 索引および IVF セントロイドの保持（26ai）</td><td><code>VECTOR_MEMORY_SIZE</code>（SGA の 70% まで）</td></tr>
+<tr><td>Memoptimize プール</td><td>MEMOPTIMIZE FOR READ 用（バッファ 75%＋ハッシュ索引 25%）</td><td><code>MEMOPTIMIZE_POOL_SIZE</code></td></tr>
+</tbody>
+</table>
+
+<h3>6.2 PGA・UGA・MGA</h3>
+<ul>
+<li><b>PGA</b>：サーバプロセス／バックグラウンドプロセスごとの専用領域。プライベート SQL 領域（実行時・永続領域）と SQL 作業領域（ソート・ハッシュ結合・ビットマップ）を含む <span class="src">S26</span>。</li>
+<li><b>UGA</b>：セッション状態。専用サーバでは PGA 内、共有サーバでは SGA（ラージプール等）に配置 <span class="src">S26</span>。</li>
+<li><b>MGA</b>：信頼されたプロセス群が動的に接続する半共有領域 <span class="src">S26</span>。</li>
+</ul>
+<div class="warn"><p><b>PGA 超過時の挙動。</b><code>PGA_AGGREGATE_LIMIT</code> を超えると、Oracle はまず「チューニング不能メモリを最も多く使っているセッションのコールを終了」し、なお超過する場合は<b>該当セッション自体を終了</b>します（SYS・バックグラウンドプロセスは除外され、代わりにトレースへ使用状況を出力）<span class="src">S41</span>。</p></div>
+
+<h3>6.3 メモリ管理モード</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">モード</th><th>主パラメータ</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td>統合メモリ管理（Unified Memory、26ai）</td><td><code>MEMORY_SIZE</code>／<code>MEMORY_MAX_SIZE</code></td><td>範囲 1536MB〜<code>MEMORY_MAX_SIZE</code>。設定すると <code>SGA_TARGET</code>／<code>PGA_AGGREGATE_LIMIT</code> は<b>無視</b>され、<code>MEMORY_TARGET</code>／<code>MEMORY_MAX_TARGET</code> は 0 にすべき（非 0 だと起動時に警告）<span class="src">S16</span></td></tr>
+<tr><td>自動メモリ管理（AMM）</td><td><code>MEMORY_TARGET</code></td><td>既定 0、範囲 152MB〜。<b>Linux では明示設定を Oracle が非推奨</b>（small page 割当や <code>USE_LARGE_PAGES=ONLY</code> 時の起動失敗の恐れ）<span class="src">S17</span></td></tr>
+<tr><td>自動共有メモリ管理（ASMM）</td><td><code>SGA_TARGET</code>＋<code>PGA_AGGREGATE_TARGET</code></td><td>SGA 内の主要プールを自動配分。個別プール値は下限として作用。<code>SGA_TARGET</code> は 64MB〜<code>SGA_MAX_SIZE</code>、PDB でも設定可 <span class="src">S39</span></td></tr>
+<tr><td>手動</td><td>個別プールを明示</td><td>特殊要件のみ</td></tr>
+</tbody>
+</table>
+<p>PDB 単位で <code>SGA_TARGET</code> を設定する場合、CDB の <code>SGA_TARGET</code>／<code>SGA_MAX_SIZE</code> 以下であること、PDB の <code>DB_CACHE_SIZE</code>／<code>SHARED_POOL_SIZE</code>／<code>SGA_MIN_SIZE</code> の 2 倍以上であることが条件です <span class="src">S39</span>。<code>PGA_AGGREGATE_TARGET</code> の既定は「10MB または SGA サイズの 20% の大きい方」です <span class="src">S40</span>。</p>
+
+<h3>6.4 制約事項・注意点</h3>
+<ul>
+<li>Oracle は <code>DB_CACHE_SIZE</code>／<code>SHARED_POOL_SIZE</code> を<b>PDB では設定しないこと</b>を推奨しています（PDB では <code>SGA_TARGET</code> で上限を与える）<span class="src">S39</span>。</li>
+<li>Linux 本番環境では HugePages（<code>USE_LARGE_PAGES</code>）の構成が事実上の前提です。AMM と HugePages は併用できません <span class="src">S17</span>。</li>
+</ul>
+
+<h2 id="c7">7. プロセス構造と接続方式</h2>
+
+<h3>7.1 バックグラウンドプロセス</h3>
+<table class="tbl">
+<thead><tr><th style="width:150px">プロセス</th><th style="width:90px">区分</th><th>役割 <span class="src">S27</span></th></tr></thead>
+<tbody>
+<tr><td>PMON／CLMN／CLnn／PMAN</td><td>必須</td><td>異常終了プロセスの検出とクリーンアップ、共有サーバ・ジョブキュー・再起動可能プロセスの管理</td></tr>
+<tr><td>SMON</td><td>必須</td><td>インスタンスリカバリ、一時セグメント回収、空きエクステントの統合。26ai でスケーラビリティ改善</td></tr>
+<tr><td>DBW（DBW0〜、BW36〜99）</td><td>必須</td><td>ダーティバッファのデータファイルへの書き出し</td></tr>
+<tr><td>LGWR</td><td>必須</td><td>REDO ログバッファの書き出し（コミット時・ログ切替時・タイムアウト・1MB 蓄積時）</td></tr>
+<tr><td>CKPT</td><td>必須</td><td>チェックポイント情報を制御ファイル・データファイルヘッダに記録</td></tr>
+<tr><td>LREG</td><td>必須</td><td>インスタンス／ディスパッチャ情報のリスナー登録（12c 以降 PMON から分離）</td></tr>
+<tr><td>MMON／MMNL</td><td>必須</td><td>AWR スナップショット・メトリック収集／ASH バッファのディスク書き出し</td></tr>
+<tr><td>RECO</td><td>必須</td><td>分散トランザクションの in-doubt 解決（26ai でセキュリティ強化）</td></tr>
+<tr><td>VKTM／DIAG／DIA0／PSP0／GEN0</td><td>必須</td><td>仮想時刻管理、診断、プロセス生成などの基盤処理</td></tr>
+<tr><td>NMON</td><td>必須（26ai 新規）</td><td>ネットワーク監視。システム・インタフェース・IP・フロー各層の統計を収集しヘルススコアを算出</td></tr>
+<tr><td>ARCn</td><td>任意</td><td>ARCHIVELOG モードでの REDO ログのアーカイブ、スタンバイへの転送</td></tr>
+<tr><td>CJQ0／Jnnn</td><td>任意</td><td>スケジューラジョブの調整・実行（<code>JOB_QUEUE_PROCESSES</code>、範囲 0〜4000）</td></tr>
+<tr><td>Pnnn</td><td>任意</td><td>パラレル実行サーバ</td></tr>
+<tr><td>SMCO／Wnnn／FBDA／Innn</td><td>任意</td><td>領域管理の調整、フラッシュバックデータアーカイブ、非同期 I/O 代替</td></tr>
+<tr><td>LMS／LMD／LMON／LCK0／ACMS ほか</td><td>RAC</td><td>Cache Fusion（Global Cache Service／Global Enqueue Service）関連 <span class="src">S37</span></td></tr>
+</tbody>
+</table>
+
+<h3>7.2 接続方式</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">方式</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td>専用サーバ</td><td>接続ごとに 1 サーバプロセス。既定。<code>PROCESSES</code>／<code>SESSIONS</code> の設計が必要</td></tr>
+<tr><td>共有サーバ</td><td>ディスパッチャ経由でサーバプロセスを共有。UGA は SGA に配置</td></tr>
+<tr><td>DRCP（Database Resident Connection Pooling）</td><td>DB 常駐プール。26ai で<b>複数の名前付きプール</b>と<b>暗黙接続プーリング</b>に対応。接続が短命かつ大量な用途に有効 <span class="src">S01</span></td></tr>
+<tr><td>CMAN-TDM</td><td>Connection Manager in Traffic Director Mode。プロキシ層での多重化・IP レート制限 <span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>7.3 プロセス関連の主なパラメータ</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">パラメータ</th><th style="width:230px">既定値</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td><code>PROCESSES</code></td><td>導出値（コア数に依存）</td><td>範囲 80〜OS 依存。静的（再起動要）<span class="src">S42</span></td></tr>
+<tr><td><code>SESSIONS</code></td><td><code>(1.5 × PROCESSES) + 22</code></td><td>範囲 1〜262,143。PDB で個別設定可。PDB の上限超過は <code>ORA-00018</code> <span class="src">S43</span></td></tr>
+<tr><td><code>JOB_QUEUE_PROCESSES</code></td><td><code>min(CPU_COUNT×20, SESSIONS/4)</code>（開いているコンテナ数×2 を下限）</td><td>0 にするとスケジューラ・マテビュー自動リフレッシュ・自動タスクが停止 <span class="src">S65</span></td></tr>
+<tr><td><code>CPU_COUNT</code></td><td>0（OS の CPU 数を動的に使用）</td><td>0 以外を設定すると動的再構成が無効。Resource Manager 有効時はインスタンスケージングの上限として作用 <span class="src">S65</span></td></tr>
+</tbody>
+</table>
+
+<h3>7.4 制約事項・注意点</h3>
+<ul>
+<li><code>PROCESSES</code> は静的パラメータであり、変更には再起動が必要です。<code>SESSIONS</code>・<code>TRANSACTIONS</code> は <code>PROCESSES</code> から導出されるため、併せて見直します <span class="src">S42</span>。</li>
+<li>26ai では RAC の Policy-managed 配置、ベンダークラスタウェア連携、Oracle QoS Management が廃止されています <span class="src">S37</span>。</li>
+</ul>
+
+<h2 id="c8">8. 物理記憶域構造</h2>
+
+<h3>8.1 ファイル種別</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">ファイル</th><th>内容 <span class="src">S32</span></th></tr></thead>
+<tbody>
+<tr><td>データファイル</td><td>表領域の実体。永続データファイルと一時ファイル（NOLOGGING、読み取り専用化不可）</td></tr>
+<tr><td>制御ファイル</td><td>DB 名・DBID・ファイル構成・チェックポイント・RMAN メタデータ。<b>CDB に 1 系統</b>（PDB 固有の制御ファイルはない）。多重化が強く推奨</td></tr>
+<tr><td>オンライン REDO ログ</td><td>グループ×メンバー構成で多重化、循環使用。最小 2 グループ。RAC ではインスタンスごとにスレッドを持つ</td></tr>
+<tr><td>アーカイブ REDO ログ</td><td>ARCHIVELOG モードで ARCn が退避。メディアリカバリ、スタンバイ、LogMiner の入力</td></tr>
+<tr><td>パラメータファイル</td><td>SPFILE（バイナリ）／PFILE（テキスト）</td></tr>
+<tr><td>パスワードファイル・診断ファイル</td><td>リモート SYSDBA 認証用／ADR 配下のアラートログ・トレース</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 主要な物理上限</h3>
+<table class="tbl">
+<thead><tr><th style="width:280px">項目</th><th>上限 <span class="src">S09</span></th></tr></thead>
+<tbody>
+<tr><td>データベースあたりのデータファイル数</td><td>65,533（OS により少ない場合あり）</td></tr>
+<tr><td>表領域あたりのデータファイル数</td><td>OS 依存、通常 1,023</td></tr>
+<tr><td>データベースあたりの表領域数</td><td>64K</td></tr>
+<tr><td>BIGFILE 表領域</td><td>1 ファイルで約 2<sup>32</sup> ブロック。8K ブロックで 32TB、32K ブロックで 128TB</td></tr>
+<tr><td>SMALLFILE 表領域</td><td>1,023 ファイル × 約 2<sup>22</sup> ブロック</td></tr>
+<tr><td>REDO ログファイルサイズ</td><td>最小 4MB、最大は OS 依存（通常 2TB）</td></tr>
+<tr><td>制御ファイルサイズ</td><td>最大 201,031,680 論理ブロック</td></tr>
+<tr><td>データブロックサイズ</td><td>最小 2,048 バイト、最大 32KB（OS 依存）</td></tr>
+</tbody>
+</table>
+
+<h3>8.3 記憶域の管理方式</h3>
+<ul>
+<li><b>Oracle Managed Files（OMF）</b>：ファイル名を Oracle が自動生成・削除。ASM では必須 <span class="src">S32</span>。</li>
+<li><b>Oracle ASM</b>：ディスクグループ／ディスク／割当単位（AU）／エクステントの階層を持つボリュームマネージャ兼ファイルシステム。冗長性は外部／標準／高で構成し、構成変更時は自動リバランス <span class="src">S32</span>。</li>
+<li><b>PMEM Filestore</b>：バイトアドレス可能な永続メモリ上にデータファイル・REDO・制御ファイルを配置（トレース・監査・SPFILE は不可、複数 DB での共有も不可）<span class="src">S32</span>。</li>
+<li><b>高速リカバリ領域（FRA）</b>：<code>DB_RECOVERY_FILE_DEST</code>／<code>DB_RECOVERY_FILE_DEST_SIZE</code>。26ai ではフラッシュバックログを FRA 外の高速ディスクに置く構成が可能 <span class="src">S35</span>。</li>
+</ul>
+
+<h3>8.4 制約事項・注意点</h3>
+<ul>
+<li><code>DB_RECOVERY_FILE_DEST_SIZE</code> の算定にはファイルヘッダ等が含まれないため、<b>実ディスクは 10% 程度の余裕</b>を見込みます <span class="src">S47</span>。</li>
+<li>26ai の新規 DB は <b>SYSTEM・SYSAUX・USERS が BIGFILE 既定</b>です。ファイル分割前提のバックアップ並列度設計・I/O 分散設計は見直しが必要です <span class="src">S06</span>。</li>
+</ul>
+
+<h2 id="c9">9. 論理記憶域構造</h2>
+
+<h3>9.1 階層と構成要素</h3>
+<p>データブロック → エクステント → セグメント → 表領域、の 4 階層です <span class="src">S33</span>。ブロックはヘッダ（ITL を含む）、表ディレクトリ、行ディレクトリ、行データ、空き領域から構成され、固定オーバーヘッドは概ね 84〜107 バイトです。</p>
+
+<h3>9.2 表領域の種類</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">種類</th><th>内容 <span class="src">S33</span></th></tr></thead>
+<tbody>
+<tr><td>永続表領域</td><td>表・索引・LOB 等を格納。ローカル管理（既定。ビットマップ管理）とディクショナリ管理（レガシー）</td></tr>
+<tr><td>UNDO 表領域</td><td>UNDO データ。<code>UNDO_MANAGEMENT=AUTO</code>（既定、CDB では必須）</td></tr>
+<tr><td>一時表領域</td><td>ソート・ハッシュ・ビットマップマージ用。REDO を生成しない。RAC ではインスタンス別／共有の構成が可能</td></tr>
+<tr><td>SYSTEM／SYSAUX</td><td>データディクショナリ／補助機能（AWR・統合監査証跡・Text 索引等）</td></tr>
+</tbody>
+</table>
+
+<h3>9.3 領域管理</h3>
+<ul>
+<li><b>ASSM（自動セグメント領域管理）</b>が既定。ビットマップで空き領域を管理し、<code>PCTFREE</code> のみを指定する（<code>PCTUSED</code>・<code>FREELISTS</code> は使用されない）<span class="src">S33</span>。</li>
+<li><b>行連鎖（chaining）</b>：挿入時に 1 ブロックに収まらない場合に発生（LONG／LONG RAW／多数列）。<b>行移行（migration）</b>：更新で膨らんだ行が別ブロックへ移動し、元ブロックにポインタが残る。ROWID は変わらない <span class="src">S33</span>。</li>
+<li><b>HWM（ハイウォーターマーク）</b>：セグメント内の使用済み境界。削除しても下がらないため、全表走査コストが残る。<code>SHRINK SPACE</code>／再構築／<code>TRUNCATE</code> で解消 <span class="src">S33</span>。</li>
+</ul>
+
+<h3>9.4 主要な論理上限</h3>
+<table class="tbl">
+<thead><tr><th style="width:300px">項目</th><th>上限 <span class="src">S10</span></th></tr></thead>
+<tbody>
+<tr><td>表あたりの列数</td><td><code>MAX_COLUMNS=STANDARD</code> で 1,000／<code>EXTENDED</code> で <b>4,096</b>（26ai 以降）</td></tr>
+<tr><td>索引あたりの列数</td><td>32（ビットマップ索引は 30）</td></tr>
+<tr><td>表・索引あたりのパーティション数</td><td>1024K − 1（サブパーティションも同じ）</td></tr>
+<tr><td>パーティションキーの列数</td><td>16</td></tr>
+<tr><td>データベースあたりの制約数</td><td>4,294,967,293</td></tr>
+<tr><td>ユーザー・ロール数</td><td>2,147,483,638</td></tr>
+<tr><td>WHERE 句の副問い合わせのネスト</td><td>255</td></tr>
+<tr><td>セッションあたりの一時表領域数</td><td>16</td></tr>
+<tr><td>ストアドパッケージのサイズ</td><td>約 6,000,000 行</td></tr>
+<tr><td>SCN の最大値</td><td>約 9.22×10<sup>18</sup></td></tr>
+</tbody>
+</table>
+
+<h3>9.5 制約事項・注意点</h3>
+<ul>
+<li><code>MAX_COLUMNS=EXTENDED</code> は 26ai の Wide Tables 機能で追加されたもので、<b>既定は STANDARD</b> です <span class="src">S21</span>。既存アプリへの影響（ディクショナリ肥大、行連鎖）を評価してから有効化します。</li>
+<li>索引キーの合計サイズはブロックサイズの約 75% が上限です <span class="src">S10</span>。8K ブロックでは実質 6KB 程度になります。</li>
+</ul>
+
+<h2 id="c10">10. マルチテナント（CDB／PDB）</h2>
+
+<h3>10.1 構成要素</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">コンテナ</th><th>内容 <span class="src">S14</span></th></tr></thead>
+<tbody>
+<tr><td>CDB$ROOT</td><td>CDB に必ず 1 つ。PDB 管理に必要なシステムメタデータと共通ユーザーを保持。ユーザーデータは置かない</td></tr>
+<tr><td>PDB$SEED</td><td>PDB 作成用テンプレート。1 つのみ。削除・変更不可</td></tr>
+<tr><td>PDB</td><td>スキーマとオブジェクトの集合。クライアントからは独立した DB に見える。アンプラグ／プラグで移動可能</td></tr>
+<tr><td>アプリケーションコンテナ</td><td>アプリケーションルート＋アプリケーション PDB（＋アプリケーションシード）。共通アプリケーションオブジェクトをデータリンク／メタデータリンクで共有</td></tr>
+<tr><td>Proxy PDB</td><td>リモート PDB への参照。SQL はリモート側で実行される</td></tr>
+</tbody>
+</table>
+
+<h3>10.2 共有と分離</h3>
+<table class="tbl">
+<thead><tr><th style="width:280px">要素</th><th>スコープ <span class="src">S14</span></th></tr></thead>
+<tbody>
+<tr><td>インスタンス（SGA・バックグラウンドプロセス）</td><td>CDB 共有</td></tr>
+<tr><td>制御ファイル・オンライン REDO・アーカイブ REDO</td><td>CDB 共有</td></tr>
+<tr><td>UNDO 表領域</td><td>既定は CDB 共有。ローカル UNDO 構成では PDB ごと</td></tr>
+<tr><td>データファイル・表領域・スキーマ・データ</td><td>PDB 固有</td></tr>
+<tr><td>共通ユーザー（<code>C##</code> 接頭辞）／共通ロール</td><td>CDB 全体（すべての PDB で同一 ID）</td></tr>
+<tr><td>ローカルユーザー／ローカルロール</td><td>PDB 固有</td></tr>
+<tr><td>キャラクタセット</td><td>CDB で決定（AL32UTF8 推奨）</td></tr>
+</tbody>
+</table>
+<p>PDB 間の直接参照はできず、<b>データベースリンク</b>が必要です。例外として、CDB$ROOT／アプリケーションルートからの <code>CONTAINERS()</code> 句による横断問い合わせと、アプリケーションコンテナ内のデータリンクオブジェクトがあります <span class="src">S14</span>。</p>
+
+<h3>10.3 PDB 数の上限</h3>
+<table class="tbl">
+<thead><tr><th style="width:280px">観点</th><th>値</th></tr></thead>
+<tbody>
+<tr><td><code>MAX_PDBS</code> の既定値</td><td>エディションにより <b>5／254／4098</b>。範囲は 0〜当該既定値。CDB ルートまたはアプリケーションルートに接続して <code>ALTER SYSTEM ... SID='*'</code> で変更 <span class="src">S15</span></td></tr>
+<tr><td>ライセンス上の上限</td><td>Multitenant オプションなしで <b>3 PDB</b>、EE＋Multitenant で 252、エンジニアドシステムで 4096（Free は 16 とされる）<span class="tag dt">参考</span> <span class="src">S13</span></td></tr>
+<tr><td>カウント対象外</td><td>PDB$SEED、アプリケーションシード、アプリケーションルートクローン <span class="src">S15</span></td></tr>
+</tbody>
+</table>
+
+<h3>10.4 26ai のマルチテナント関連機能</h3>
+<ul>
+<li><b>Hybrid Read-Only PDB</b>：共通ユーザーには読み書き、ローカルユーザーには読み取り専用として見せるモード <span class="src">S01</span>。</li>
+<li><b>PDB ごとのシステムタイムゾーン</b>：<code>SYSDATE</code>／<code>SYSTIMESTAMP</code> を PDB のタイムゾーンに従わせる（既定は従来動作）<span class="src">S06</span>。</li>
+<li><b>PDB 単位の Data Guard（DGPDB）</b>：CDB 全体ではなく PDB 単位で保護。26ai で DBCA 対応、<code>DBMS_DG</code> API、一時ファイル DDL 対応などが追加 <span class="src">S36</span>。</li>
+<li><b>PDB の起動順序制御</b>、<b>インスタンス間リソース管理</b>、<b>PDB 単位の REDO 生成量管理</b> <span class="src">S01</span>。</li>
+</ul>
+
+<h3>10.5 制約事項・注意点</h3>
+<ul>
+<li>21c 以降、<b>非 CDB アーキテクチャは存在しません</b> <span class="src">S14</span>。19c からの移行では非 CDB → PDB 変換（プラグイン）が必須工程になります。</li>
+<li>CDB 再起動時に PDB を自動オープンするには保存状態（<code>ALTER PLUGGABLE DATABASE ... SAVE STATE</code>）が必要ですが、<b>PDB 単位の Data Guard 構成ではこの保存／破棄がサポートされません</b> <span class="src">S36</span>。</li>
+<li>19.9 以降、PDB は CDB ルートのパラメータ値を自動継承しないものがあり（例：<code>UNDO_RETENTION</code>）、PDB ごとの明示設定が必要です <span class="src">S46</span>。</li>
+</ul>
+
+<h2 id="c11">11. トランザクションと同時実行制御</h2>
+
+<h3>11.1 多版読み取り一貫性</h3>
+<p>更新前イメージを UNDO に保持し、問い合わせは SCN に基づいて一貫性読み（CR）ブロックを再構成します。結果として「読み手は書き手をブロックせず、書き手は読み手をブロックしない」が成立し、<b>ダーティリードは発生しません</b> <span class="src">S29</span>。</p>
+
+<h3>11.2 分離レベル</h3>
+<table class="tbl">
+<thead><tr><th style="width:170px">レベル</th><th style="width:170px">一貫性の基準時刻</th><th>特性 <span class="src">S29</span></th></tr></thead>
+<tbody>
+<tr><td>READ COMMITTED（既定）</td><td>各問い合わせの開始時点</td><td>ダーティリードなし。ファジーリード・ファントムは発生し得る。競合行は他 Tx のコミット／ロールバックを待つ</td></tr>
+<tr><td>SERIALIZABLE</td><td>トランザクション開始時点</td><td>ファジーリード・ファントムなし。<b>自 Tx 開始後にコミットされた行を更新しようとすると <code>ORA-08177</code></b>。アプリ側で再試行設計が必要</td></tr>
+<tr><td>READ ONLY</td><td>トランザクション開始時点</td><td>更新不可。<code>ORA-08177</code> は発生しない。長時間レポート向け。<code>ORA-01555</code> のリスクあり</td></tr>
+</tbody>
+</table>
+<p>ANSI の READ UNCOMMITTED と REPEATABLE READ は<b>提供されません</b>（前者は不要、後者は SERIALIZABLE が包含）<span class="src">S29</span>。</p>
+
+<h3>11.3 ロック</h3>
+<ul>
+<li><b>行ロック（TX）</b>：DML／<code>SELECT FOR UPDATE</code> で取得。ロック情報はブロックヘッダの ITL に保持され、<b>専用ロックマネージャを持たない＝ロック数の上限が実質ない</b> <span class="src">S29</span>。</li>
+<li><b>表ロック（TM）</b>：RS／RX／S／SRX／X の 5 モード。DML は RX を取得し、DDL 等は上位モードを要求。</li>
+<li><b>ロックエスカレーションは行われません</b>（行ロックが表ロックへ昇格しない）<span class="src">S29</span>。</li>
+<li><b>デッドロック</b>：自動検出し、<code>ORA-00060</code> で<b>片方の文をロールバック</b>（トランザクション全体ではない）。アプリ側で再試行またはロールバックを実装 <span class="src">S29</span>。</li>
+<li><b>索引のない外部キー</b>：親表のキー更新・削除時に子表へ表ロックが発生し、同時実行性を大きく損なう。外部キー列への索引作成が定石 <span class="src">S29</span>。</li>
+<li><code>INITRANS</code> でブロックあたりの同時トランザクション記録数（ITL エントリ数）を確保 <span class="src">S29</span>。</li>
+</ul>
+
+<h3>11.4 26ai の同時実行機能</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">機能</th><th>内容 <span class="src">S01</span><span class="src">S53</span></th></tr></thead>
+<tbody>
+<tr><td>Lock-Free Reservation</td><td>加減算のみ行う列（在庫・残高など）に対し、行ロックを保持せずに予約。ホットロウ競合の緩和</td></tr>
+<tr><td>Priority Transactions</td><td><code>TXN_PRIORITY</code> で HIGH／MEDIUM／LOW を設定。<code>PRIORITY_TXNS_MODE=ROLLBACK</code>（既定）で、低優先度 Tx が高優先度をブロックした場合に低優先度側を自動ロールバック。<code>TRACK</code> モードで影響のみ観測可能。待機目標は <code>PRIORITY_TXNS_HIGH_WAIT_TARGET</code>／<code>..._MEDIUM_WAIT_TARGET</code></td></tr>
+<tr><td>Sessionless Transactions</td><td>セッションに束縛されないトランザクション。マイクロサービス間でのトランザクション引き継ぎを想定</td></tr>
+<tr><td>Automatic Transaction Quarantine</td><td>インスタンスを不安定にするトランザクションの隔離</td></tr>
+<tr><td>WAIT／NOWAIT の全 DML 対応</td><td>ロック待ちの制御を DML 全般に適用可能</td></tr>
+</tbody>
+</table>
+
+<h3>11.5 制約事項・注意点</h3>
+<ul>
+<li>SERIALIZABLE は楽観的方式のため、競合が多い処理では <code>ORA-08177</code> の再試行コストが支配的になります <span class="src">S29</span>。</li>
+<li>Priority Transactions は<b>低優先度トランザクションを強制ロールバックする</b>機能です。バッチ側が LOW に設定されている場合、意図せず大量のロールバックが発生し得るため、まず <code>TRACK</code> モードで評価します <span class="src">S53</span>。</li>
+</ul>
+
+<h2 id="c12">12. UNDO・REDO とリカバリ機構</h2>
+
+<h3>12.1 UNDO</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>管理方式</td><td><code>UNDO_MANAGEMENT=AUTO</code>（既定。CDB では必須）。<code>MANUAL</code> はロールバックセグメント方式のレガシー <span class="src">S46</span></td></tr>
+<tr><td>保持期間</td><td><code>UNDO_RETENTION</code> 既定 900 秒（下限値として作用し、実効値は自動チューニング。<code>V$UNDOSTAT.TUNED_UNDORETENTION</code> で確認）<span class="src">S46</span></td></tr>
+<tr><td>保証</td><td>表領域に <code>RETENTION GUARANTEE</code> を設定すると保持期間内の UNDO を再利用しない（ただし領域不足時は DML がエラーになる）<span class="src">S29</span></td></tr>
+<tr><td>用途</td><td>ロールバック、読み取り一貫性、フラッシュバッククエリ、Active Data Guard のスタンバイ問い合わせ</td></tr>
+<tr><td>一時 UNDO</td><td><code>TEMP_UNDO_ENABLED</code> により、一時表への変更の UNDO を一時表領域に置く（REDO 削減）<span class="src">S33</span></td></tr>
+</tbody>
+</table>
+
+<h3>12.2 REDO とチェックポイント</h3>
+<ul>
+<li>LGWR は<b>コミット時・ログ切替時・3 秒ごと・1MB 蓄積時</b>に REDO ログバッファを書き出します <span class="src">S27</span>。</li>
+<li>チェックポイント位置（SCN）はバッファキャッシュ中の最も古いダーティバッファに基づき、制御ファイルとデータファイルヘッダに記録されます。増分チェックポイントにより DBW は少なくとも 3 秒ごとに状況を確認します <span class="src">S34</span>。</li>
+<li><code>FAST_START_MTTR_TARGET</code>（既定 0、範囲 0〜3600 秒）でクラッシュリカバリ目標時間を指定できます <span class="src">S65</span>。</li>
+</ul>
+
+<h3>12.3 インスタンスリカバリ</h3>
+<p>不整合停止後の起動時に SMON が実行します。<b>ロールフォワード（キャッシュリカバリ）</b>で REDO を適用し、続く<b>ロールバック（トランザクションリカバリ）</b>で未コミット分を UNDO で戻します <span class="src">S34</span>。<code>SHUTDOWN IMMEDIATE</code>／<code>TRANSACTIONAL</code>／<code>NORMAL</code> の後は不要です。</p>
+
+<h3>12.4 ブロック破損対策</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">パラメータ</th><th style="width:130px">既定値</th><th>内容 <span class="src">S49</span></th></tr></thead>
+<tbody>
+<tr><td><code>DB_BLOCK_CHECKSUM</code></td><td>TYPICAL</td><td>OFF／TYPICAL／FULL。TYPICAL で 1〜2%、FULL で 4〜5% のオーバーヘッド</td></tr>
+<tr><td><code>DB_BLOCK_CHECKING</code></td><td>FALSE</td><td>OFF／LOW／MEDIUM／FULL。1〜10% のオーバーヘッド。<b>CDB で有効化すると PDB 側で無効化できない</b></td></tr>
+<tr><td><code>DB_LOST_WRITE_PROTECT</code></td><td>AUTO</td><td>AUTO／TYPICAL／FULL／NONE。スタンバイ有無と適用ラグに応じて自動調整（AUTO）</td></tr>
+</tbody>
+</table>
+
+<h3>12.5 制約事項・注意点</h3>
+<ul>
+<li><code>ORA-01555</code>（snapshot too old）は UNDO の上書きで発生します。長時間問い合わせを行う環境では <code>UNDO_RETENTION</code> と UNDO 表領域サイズを併せて設計します <span class="src">S29</span>。</li>
+<li><code>DB_BLOCK_CHECKING</code> を既存の破損が残る DB で有効化すると、DML 時にソフト破損としてマークされ <code>ORA-1578</code> で読めなくなる恐れがあります。有効化前に検査・修復を行います <span class="src">S49</span>。</li>
+</ul>
+
+<h2 id="c13">13. データ型と上限</h2>
+
+<h3>13.1 主要データ型の上限</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">データ型</th><th>上限 <span class="src">S19</span></th></tr></thead>
+<tbody>
+<tr><td>VARCHAR2／NVARCHAR2</td><td>4,000 バイト（<code>MAX_STRING_SIZE=EXTENDED</code> で 32,767 バイト）</td></tr>
+<tr><td>CHAR／NCHAR</td><td>2,000 バイト</td></tr>
+<tr><td>RAW</td><td>2,000 バイト（EXTENDED で 32,767 バイト）</td></tr>
+<tr><td>NUMBER</td><td>精度 38 桁、値域 ±9.99…×10<sup>125</sup></td></tr>
+<tr><td>BLOB／CLOB／NCLOB</td><td>(4GB − 1) × <code>DB_BLOCK_SIZE</code>（8TB〜128TB）</td></tr>
+<tr><td>BFILE</td><td>2<sup>64</sup> バイトまたは OS のファイルサイズ上限。ファイル名 255 文字、ディレクトリ名 128 バイト</td></tr>
+<tr><td>LONG（非推奨）</td><td>2GB − 1</td></tr>
+<tr><td>JSON</td><td>32MB</td></tr>
+<tr><td>リテラル</td><td>4,000 文字</td></tr>
+<tr><td>VECTOR</td><td>非 BINARY：1〜65,535 次元／BINARY：8〜65,528 次元（8 の倍数）<span class="src">S22</span></td></tr>
+</tbody>
+</table>
+
+<h3>13.2 23ai／26ai で追加された型・修飾</h3>
+<ul>
+<li><b>BOOLEAN</b>：SQL のデータ型として追加。クライアントドライバ（JDBC・ODP.NET・OCI・ODBC）と SQL*Plus も対応 <span class="src">S01</span>。</li>
+<li><b>VECTOR</b>：<code>VECTOR(次元数, 要素形式, 格納形式)</code>。要素形式は INT8／FLOAT32（既定）／FLOAT64／BINARY、格納形式は DENSE（既定）／SPARSE。内部的には SecureFile BLOB として格納 <span class="src">S22</span>。</li>
+<li><b>Data Use Case Domains</b>：列に業務的な意味（通貨・Eメール等）を宣言し、制約・表示・注釈を一元管理 <span class="src">S01</span>。</li>
+<li><b>Schema Annotations</b>：表・列・索引などにメタデータ（注釈）を付与 <span class="src">S01</span>。</li>
+</ul>
+
+<h3>13.3 VECTOR 型の制限</h3>
+<ul>
+<li>主キー・外部キー・UNIQUE・CHECK 制約に使用不可。<code>ORDER BY</code>／<code>GROUP BY</code>／<code>COUNT DISTINCT</code>／比較演算子も不可 <span class="src">S22</span>。</li>
+<li>IOT・クラスタ表・グローバル一時表・パーティションキーには使用不可 <span class="src">S22</span>。</li>
+<li>SPARSE ベクトルは IVF 索引を使用できない <span class="src">S22</span>。</li>
+<li>ベクトルの次元値に NULL は不可（ベクトル全体の NULL は可）<span class="src">S22</span>。</li>
+</ul>
+
+<h3>13.4 制約事項・注意点</h3>
+<div class="warn"><p><code>MAX_STRING_SIZE</code> を <code>EXTENDED</code> にする操作は<b>不可逆</b>です（<code>STANDARD</code> に戻せない）。<code>COMPATIBLE</code> が 12.0.0.0 以上であること、UPGRADE モードでの <code>utl32k.sql</code> 実行、<code>utlrp.sql</code> による無効オブジェクト再コンパイルが必要で、関数索引が <code>ORA-01450</code> で使用不能になる場合があります <span class="src">S24</span>。</p></div>
+
+<h2 id="c14">14. スキーマオブジェクト</h2>
+
+<h3>14.1 表の種類</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">種類</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>ヒープ構成表</td><td>標準の表</td></tr>
+<tr><td>索引構成表（IOT）</td><td>主キー順に行を格納（SQL Server のクラスタ化索引に相当する考え方）</td></tr>
+<tr><td>パーティション表</td><td>レンジ／リスト／ハッシュ／コンポジット、参照パーティション、自動リスト、インターバル。26ai で<b>式によるパーティション化</b>、ハイブリッドパーティション表のインターバル・自動リスト対応 <span class="src">S01</span></td></tr>
+<tr><td>一時表</td><td>グローバル一時表（GTT。定義は永続）とプライベート一時表（<code>ORA$PTT_</code> 接頭辞）</td></tr>
+<tr><td>外部表</td><td>OS ファイル・オブジェクトストレージ等を表として参照。26ai は VECTOR／JSON 型、パーティション値のパス埋め込みに対応 <span class="src">S01</span></td></tr>
+<tr><td>ブロックチェーン表／イミュータブル表</td><td>改ざん検知付きの追記専用表。26ai でユーザーチェーン・行バージョン・代理署名等を追加 <span class="src">S01</span></td></tr>
+<tr><td>JSON Collection Table／Duality View</td><td>ドキュメント指向アクセスとリレーショナルアクセスの両立 <span class="src">S64</span></td></tr>
+</tbody>
+</table>
+
+<h3>14.2 索引の種類</h3>
+<ul>
+<li>B ツリー索引（一意・非一意、逆キー、降順、関数索引、複合）</li>
+<li>ビットマップ索引／ビットマップ結合索引（DWH 向け。列数上限 30）</li>
+<li>ドメイン索引（Oracle Text、空間など）</li>
+<li>ベクトル索引（HNSW／IVF、ハイブリッドベクトル索引）<span class="src">S22</span></li>
+<li>Automatic Indexing（EE-ES／Exadata 限定）<span class="src">S13</span></li>
+</ul>
+
+<h3>14.3 その他のオブジェクト</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">オブジェクト</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td>ビュー／マテリアライズドビュー</td><td>MV はクエリリライト、オンコミット／オンデマンドリフレッシュ。26ai は論理パーティション変更追跡、ANSI 結合対応、同時オンコミットリフレッシュを追加 <span class="src">S01</span></td></tr>
+<tr><td>シーケンス</td><td><code>NEXTVAL</code>／<code>CURRVAL</code>。RAC では順序付きシーケンスの最適化が 26ai で追加</td></tr>
+<tr><td>シノニム</td><td>オブジェクト名の別名（パブリック／プライベート）</td></tr>
+<tr><td>制約</td><td>PK／UK／FK／CHECK／NOT NULL。26ai で <b>Assertion</b>（複数表にまたがる宣言的制約）を追加 <span class="src">S01</span></td></tr>
+<tr><td>トリガー／プロシージャ／パッケージ</td><td>PL/SQL。26ai は JavaScript（MLE）モジュールも第一級オブジェクト</td></tr>
+<tr><td>ディレクトリオブジェクト</td><td>OS ディレクトリへの論理名（Data Pump・BFILE・外部表で使用）</td></tr>
+</tbody>
+</table>
+
+<h3>14.4 制約事項・注意点</h3>
+<ul>
+<li>Partitioning は EE の<b>有償オプション</b>です。パーティション表を 1 つ作成しただけでも使用実績として記録されます <span class="src">S13</span>。</li>
+<li>識別子の最大長は 128 バイト（12.2 以降）。それ以前の 30 バイト前提のスクリプトは移行時に確認が必要です。</li>
+</ul>
+
+<h2 id="c15">15. SQL・PL/SQL・開発機能</h2>
+
+<h3>15.1 23ai／26ai で追加された SQL 機能</h3>
+<table class="tbl">
+<thead><tr><th style="width:280px">機能</th><th>内容 <span class="src">S01</span></th></tr></thead>
+<tbody>
+<tr><td>BOOLEAN データ型</td><td>SQL の型として利用可能。各クライアントドライバも対応</td></tr>
+<tr><td><code>IF [NOT] EXISTS</code></td><td><code>CREATE TABLE IF NOT EXISTS</code>／<code>DROP ... IF EXISTS</code> をサポート</td></tr>
+<tr><td>FROM 句なし SELECT</td><td><code>SELECT 1+1;</code> のように <code>DUAL</code> を省略可能</td></tr>
+<tr><td><code>GROUP BY</code> の別名・位置指定／<code>GROUP BY ALL</code></td><td>選択リストの別名や位置番号でのグループ化</td></tr>
+<tr><td><code>QUALIFY</code> 句</td><td>分析関数の結果に対する絞り込みを簡潔に記述</td></tr>
+<tr><td>Table Value Constructor</td><td><code>VALUES (...),(...)</code> を <code>INSERT</code>／<code>SELECT</code> で使用</td></tr>
+<tr><td>UPDATE／DELETE の直接結合</td><td>他表と結合した更新・削除を簡潔に記述</td></tr>
+<tr><td>非位置指定 INSERT</td><td>列名指定での柔軟な INSERT</td></tr>
+<tr><td>集計フィルタ／INTERVAL 型の集計／時間バケット</td><td><code>FILTER</code> 相当、期間データの集計、タイムバケット関数</td></tr>
+<tr><td><code>DATEADD</code>／<code>DATEDIFF</code>／カレンダー関数／UUID 生成</td><td>他 DBMS 互換の関数群を追加（<b>SQL Server からの移植性が向上</b>）</td></tr>
+<tr><td>Schema Annotations／Data Use Case Domains</td><td>スキーマへのメタデータ付与、業務ドメイン定義</td></tr>
+<tr><td>Assertion</td><td>複数表にまたがる宣言的制約</td></tr>
+<tr><td>SQL Transpiler</td><td>PL/SQL 関数を SQL 式へ自動変換（<code>SQL_TRANSPILER</code>、既定 OFF）<span class="src">S54</span></td></tr>
+</tbody>
+</table>
+
+<h3>15.2 PL/SQL と多言語実行</h3>
+<ul>
+<li><b>PL/SQL</b>：プロシージャ・関数・パッケージ・トリガー・型。例外処理は <code>EXCEPTION</code> ブロック。</li>
+<li><b>MLE（Multilingual Engine）</b>：<b>JavaScript</b> をデータベース内で実行。<code>MLE_PROG_LANGUAGES</code>（既定 <code>ALL</code>、値は <code>ALL</code>／<code>JAVASCRIPT</code>／<code>OFF</code>）で制御し、<b>上位コンテナで無効化すると下位（PDB・セッション）で有効化できません</b> <span class="src">S54</span>。26ai では JavaScript モジュール／環境、SODA API、JSON 型対応、PL/SQL 呼び出し（FFI）、実行コンテキスト制限を追加 <span class="src">S01</span>。</li>
+<li><b>Java in the Database</b>：JDK 11 対応・モジュール対応 <span class="src">S01</span>。</li>
+</ul>
+
+<h3>15.3 アプリケーション連携</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">分野</th><th>26ai の要点 <span class="src">S01</span></th></tr></thead>
+<tbody>
+<tr><td>接続・可用性</td><td>Application Continuity の強化、Transaction Guard、DRCP の複数名前付きプール、UCP の非同期拡張、True Cache 対応</td></tr>
+<tr><td>認証</td><td>JDBC の OAuth 2.0（OCI IAM／Microsoft Entra ID）、Kerberos（JAAS）対応</td></tr>
+<tr><td>メッセージング</td><td>Transactional Event Queues（TxEventQ）の Kafka API、Python／REST ドライバ、Saga API</td></tr>
+<tr><td>その他</td><td>Oracle AI Database を Redis サーバとして利用、GraphQL テーブル関数、SQL*Plus の新コマンド（PING／CONFIG／OERR 等）</td></tr>
+</tbody>
+</table>
+
+<h3>15.4 制約事項・注意点</h3>
+<ul>
+<li>新 SQL 構文の多くは <code>COMPATIBLE</code> の値に依存します。AI Vector Search の新機能は <code>COMPATIBLE=23.6.0</code> 以上が前提とされています <span class="src">S01</span>。</li>
+<li>ストアドアウトラインは<b>本リリースが最終</b>です。SQL 計画ベースラインへ移行してください <span class="src">S06</span>。</li>
+</ul>
+
+<h2 id="c16">16. オプティマイザと統計情報</h2>
+
+<h3>16.1 構成</h3>
+<p>オプティマイザはコストベース（CBO）で、<b>クエリトランスフォーマ</b>（等価変換）、<b>エスティメータ</b>（選択率・カーディナリティ・コスト）、<b>プランジェネレータ</b>（アクセスパス・結合方法・結合順序の探索）から構成されます <span class="src">S38</span>。<code>OPTIMIZER_MODE</code> の既定は <code>ALL_ROWS</code>（他に <code>FIRST_ROWS_n</code>）です <span class="src">S48</span>。</p>
+
+<h3>16.2 適応機能</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">機能</th><th>内容 <span class="src">S38</span></th></tr></thead>
+<tbody>
+<tr><td>適応計画（Adaptive Plans）</td><td>実行時に統計コレクタの観測値でサブプランを切り替える（ネステッドループ⇔ハッシュ結合など）。<code>OPTIMIZER_ADAPTIVE_PLANS=TRUE</code> が既定</td></tr>
+<tr><td>適応統計（Adaptive Statistics）</td><td>SQL 計画ディレクティブ、統計フィードバック、適応動的サンプリング。<b><code>OPTIMIZER_ADAPTIVE_STATISTICS</code> は既定 FALSE</b></td></tr>
+<tr><td>SQL 計画ディレクティブ</td><td>見積り誤差の記録。SYSAUX に格納し <code>DBMS_SPD</code> で管理</td></tr>
+<tr><td>SQL Quarantine</td><td>Resource Manager の上限を超えた計画を隔離し再実行を防ぐ（<code>OPTIMIZER_CAPTURE_SQL_QUARANTINE</code>／<code>..._USE_...</code>）</td></tr>
+<tr><td>Expression Statistics Store</td><td>式の評価頻度・コストを保持し、In-Memory 式の候補を判定。15 分ごとに永続化</td></tr>
+<tr><td>近似問い合わせ</td><td><code>APPROX_COUNT_DISTINCT</code> 等。<code>APPROX_FOR_AGGREGATION</code> 等で既存 SQL を自動的に近似化可能</td></tr>
+</tbody>
+</table>
+
+<h3>16.3 SQL 計画管理（SPM）</h3>
+<p>反復実行される SQL の計画履歴とベースラインを管理し、<b>性能退行を防ぎます</b>。26ai では Real-Time／Automatic SQL Plan Management が強化され、検証済みベースラインの追加が容易になりました <span class="src">S01</span><span class="src">S38</span>。</p>
+
+<h3>16.4 統計情報</h3>
+<ul>
+<li><code>DBMS_STATS</code> による収集。自動統計収集タスクがメンテナンスウィンドウで実行されます。</li>
+<li>リアルタイム統計（DML 実行中の統計更新）は <b>Exadata 限定</b>機能です <span class="src">S13</span>。</li>
+<li>26ai では PL/SQL 関数の動的統計（<code>PLSQL_FUNCTION_DYNAMIC_STATS</code>）が追加されました <span class="src">S21</span>。</li>
+</ul>
+
+<h3>16.5 制約事項・注意点</h3>
+<ul>
+<li>SQL Tuning Advisor・自動 SQL チューニングは <b>Tuning Pack（有償、Diagnostics Pack が前提）</b>です <span class="src">S13</span>。</li>
+<li>Automatic Indexing は EE-ES（Exadata／一部クラウド）限定であり、オンプレ EE では利用できません <span class="src">S13</span>。</li>
+</ul>
+
+<h2 id="c17">17. 性能機能（キャッシュ・In-Memory・並列・True Cache）</h2>
+
+<h3>17.1 結果キャッシュ</h3>
+<p><code>RESULT_CACHE_MODE</code> は <b>オンプレ既定 <code>MANUAL</code>、Autonomous 既定 <code>FORCE</code></b>。<code>MANUAL</code> ではヒント <code>/*+ RESULT_CACHE */</code> または表注釈が必要です。<code>FORCE</code> 系を使う場合は <code>RESULT_CACHE_INTEGRITY=ENFORCED</code> の併用が推奨されます（非決定的構成のキャッシュを防ぐ）<span class="src">S48</span>。</p>
+
+<h3>17.2 Database In-Memory</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">項目</th><th>内容 <span class="src">S50</span></th></tr></thead>
+<tbody>
+<tr><td><code>INMEMORY_SIZE</code></td><td>既定 0（無効）。0 超〜100MB 未満は「拡張可能だが未割当」。有効化には再起動が必要。SGA_TARGET に含まれる</td></tr>
+<tr><td>Base Level</td><td><code>INMEMORY_FORCE=BASE_LEVEL</code> で<b>最大 16GB</b>（RAC はインスタンスあたり 16GB）。In-Memory オプション未購入でも利用可能な範囲</td></tr>
+<tr><td>自動サイズ調整（26ai）</td><td><code>SGA_TARGET&gt;0</code>、<code>INMEMORY_AUTOMATIC_LEVEL=MEDIUM|HIGH</code>、<code>VECTOR_MEMORY_SIZE=0</code> のとき In-Memory 領域を自動伸縮</td></tr>
+<tr><td>RAC での分散</td><td><code>DISTRIBUTE</code>／<code>DUPLICATE</code>／<code>DUPLICATE ALL</code> によるノード間配置制御 <span class="src">S37</span></td></tr>
+</tbody>
+</table>
+
+<h3>17.3 パラレル実行</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">パラメータ</th><th>既定値・内容 <span class="src">S55</span></th></tr></thead>
+<tbody>
+<tr><td><code>PARALLEL_DEGREE_POLICY</code></td><td>既定 <code>MANUAL</code>。<code>LIMITED</code>／<code>AUTO</code>／<code>ADAPTIVE</code>。<code>AUTO</code> 以上で自動 DOP・文キューイング・インメモリ並列実行が有効</td></tr>
+<tr><td><code>PARALLEL_MAX_SERVERS</code></td><td>導出値＝<code>PARALLEL_THREADS_PER_CPU × CPU_COUNT × 同時並列ユーザー数 × 5</code>（同時並列ユーザー数は SGA_TARGET 設定時 4、PGA のみ 2、いずれも未設定 1）。範囲 0〜32,767</td></tr>
+</tbody>
+</table>
+<p>並列ヒントを明示した文では、パラメータ設定にかかわらず自動 DOP が有効になります <span class="src">S55</span>。</p>
+
+<h3>17.4 True Cache（26ai）</h3>
+<p>True Cache は<b>読み取り専用の一貫性あるキャッシュデータベース</b>で、<code>TRUE_CACHE=true</code>（既定 false、変更不可）で構成します <span class="src">S54</span>。アプリケーション側は OCI／JDBC のセッションプールから利用でき、参照系をプライマリから分離できます <span class="src">S01</span>。</p>
+
+<h3>17.5 その他の性能機能</h3>
+<ul>
+<li><b>Memoptimize for Read／Write（Fast Ingest）</b>：<code>MEMOPTIMIZE_POOL_SIZE</code>／<code>MEMOPTIMIZE_WRITES</code>。IoT 系の高頻度書き込みに対応 <span class="src">S21</span><span class="src">S26</span>。</li>
+<li><b>Advanced Row Compression／Hybrid Columnar Compression（HCC）</b>：HCC は ZFS／Exadata 等の対象ストレージが前提 <span class="src">S13</span>。</li>
+<li><b>Automatic Storage Compression／Automatic SecureFiles Shrink</b>（26ai）<span class="src">S01</span>。</li>
+<li><b>Memory Speed Columnar／ベクトル化問い合わせ処理</b>（26ai）<span class="src">S01</span>。</li>
+</ul>
+
+<h3>17.6 制約事項・注意点</h3>
+<ul>
+<li>In-Memory の <code>INMEMORY_SIZE</code> は <code>ALTER SYSTEM</code> で増加のみ可能（起動時の値未満にはできない）<span class="src">S50</span>。</li>
+<li><code>VECTOR_MEMORY_SIZE</code> を設定すると In-Memory 領域の自動サイズ調整が働かない条件があるため、ベクトル検索と In-Memory を併用する設計では配分方針を明示する必要があります <span class="src">S50</span>。</li>
+</ul>
+
+<h2 id="c18">18. AI Vector Search</h2>
+
+<h3>18.1 VECTOR データ型</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様 <span class="src">S22</span></th></tr></thead>
+<tbody>
+<tr><td>構文</td><td><code>VECTOR[(次元数, 要素形式, 格納形式)]</code>。すべて省略可（任意次元・任意形式）</td></tr>
+<tr><td>要素形式</td><td><code>INT8</code>／<code>FLOAT32</code>（既定）／<code>FLOAT64</code>／<code>BINARY</code></td></tr>
+<tr><td>格納形式</td><td><code>DENSE</code>（既定）／<code>SPARSE</code></td></tr>
+<tr><td>次元数</td><td>非 BINARY：1〜65,535／BINARY：8〜65,528（8 の倍数。違反時 <code>ORA-51813</code>）</td></tr>
+<tr><td>格納</td><td>内部的に SecureFile BLOB。DENSE の概算サイズ＝件数×次元数×要素バイト数</td></tr>
+<tr><td>前提</td><td><code>COMPATIBLE</code> が 23.4.0 以上（26ai の新機能は 23.6.0 以上）<span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>18.2 距離関数と検索</h3>
+<ul>
+<li>距離メトリック：ユークリッド／ユークリッド二乗、コサイン、内積、マンハッタン、ハミング、ジャカード <span class="src">S22</span>。</li>
+<li>厳密検索：<code>ORDER BY VECTOR_DISTANCE(...) FETCH EXACT FIRST n ROWS ONLY</code>。近似検索：<code>FETCH APPROXIMATE FIRST n ROWS ONLY WITH TARGET ACCURACY 90</code> のように目標精度を指定 <span class="src">S22</span>。</li>
+<li>マルチベクトル検索（文書・チャンク単位のグルーピング）、ハイブリッド検索（全文検索とベクトル検索の統合、<code>DBMS_HYBRID_VECTOR.SEARCH</code>）<span class="src">S01</span>。</li>
+</ul>
+
+<h3>18.3 ベクトル索引</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">索引</th><th>特徴 <span class="src">S23</span><span class="src">S01</span></th></tr></thead>
+<tbody>
+<tr><td>HNSW（In-Memory Neighbor Graph）</td><td>階層グラフ。<b>ベクトルプール（メモリ）常駐</b>。26ai でローカル HNSW（パーティション単位）、スカラー量子化、RAC での分散／複製、永続化、トランザクション対応、オンライン再構築、included columns を追加</td></tr>
+<tr><td>IVF（Neighbor Partition）</td><td>クラスタ分割によるディスクベース索引。DML による分布変化で精度が劣化するためオンライン再編成が用意されている。<b>SPARSE ベクトルは非対応</b> <span class="src">S22</span></td></tr>
+<tr><td>Hybrid Vector Index</td><td>テキスト検索とベクトル検索を 1 つの索引で扱う（JSON 対応、DBMS_SEARCH 連携）</td></tr>
+</tbody>
+</table>
+
+<h3>18.4 ベクトルプールのサイジング</h3>
+<div class="fig">HNSW 索引の所要メモリ ≒ 1.3 × ベクトル件数 × 次元数 × 要素バイト数
+
+例）FLOAT32（4 バイト）／100 万件／768 次元
+    1.3 × 1,000,000 × 768 × 4 ≒ 約 4GB</div>
+<ul>
+<li><code>VECTOR_MEMORY_SIZE</code>：既定 0、上限は <b>SGA サイズの 70%</b>。CDB では現在のプールサイズ、PDB ではその PDB が使用できる上限を意味します <span class="src">S51</span><span class="src">S23</span>。</li>
+<li>プール不足時、IVF のセントロイドはラージプールへ退避し、さらに不足するとメモリキャッシュされません。<b>HNSW 索引は領域不足だと作成に失敗します</b> <span class="src">S23</span>。</li>
+<li>使用状況は <code>V$VECTOR_MEMORY_POOL</code> で確認（最初の HNSW 索引作成まで 0 を返す）<span class="src">S23</span>。</li>
+</ul>
+
+<h3>18.5 埋め込み生成と AI 連携</h3>
+<ul>
+<li><b>In-Database ONNX</b>：ONNX 形式のモデルを DB に取り込み、SQL から埋め込みを生成。26ai ではモデルがファーストクラスのデータベースオブジェクトとなり、大規模モデルや画像トランスフォーマにも対応 <span class="src">S01</span>。</li>
+<li><b>Private AI Services Container</b>：埋め込み生成・再ランク・テキスト分類をコンテナ側（GPU 含む）にオフロード <span class="src">S01</span>。</li>
+<li><b>Select AI</b>：自然言語から SQL を生成。Autonomous AI Database が主たる提供先で、<code>DBMS_CLOUD_AI</code> を用いた連携やデータベースリンク経由でオンプレ DB を対象にする構成が案内されています。Select AI Agent は <b>19c 19.29 以降または 26ai 23.26 以降</b>が要件 <span class="src">S66</span> <span class="tag dt">参考</span>。</li>
+</ul>
+
+<h3>18.6 制約事項・注意点</h3>
+<ul>
+<li>VECTOR 型は制約・ソート・グループ化・比較に使えず、IOT・クラスタ表・GTT・パーティションキーにも使用できません <span class="src">S22</span>。</li>
+<li>ベクトルプールは SGA を消費します。既存の OLTP ワークロードのバッファキャッシュを圧迫しないよう、<code>SGA_TARGET</code> の再設計が前提になります <span class="src">S23</span>。</li>
+</ul>
+
+<h2 id="c19">19. 多モデル機能（JSON・グラフ・空間・Text）</h2>
+
+<h3>19.1 JSON</h3>
+<ul>
+<li><b>JSON 型</b>（ネイティブ、最大 32MB）、JSON Collection（ドキュメントコレクション）、SODA API。</li>
+<li><b>JSON Relational Duality View</b>：リレーショナル表を JSON ドキュメントとして読み書きできるビュー。ドキュメントの更新は自動的に基礎表へ反映されます <span class="src">S64</span>。26ai では隠しフィールド・計算フィールド、GraphQL 構文拡張、JSON からの移行ツール（JSON-to-Duality Converter／Importer）、GoldenGate によるレプリケーション対応などが追加 <span class="src">S01</span>。</li>
+<li><b>JSON Schema</b> による検証、<code>JSON_TRANSFORM</code> 拡張、<code>JSON_BEHAVIOR</code>／<code>JSON_EXPRESSION_CHECK</code> パラメータ <span class="src">S21</span>。</li>
+</ul>
+
+<h3>19.2 グラフ</h3>
+<p>ISO/IEC 標準の <b>SQL/PGQ</b>（SQL Property Graph Queries）に対応し、グラフをデータベースにネイティブ表現できます。グラフアルゴリズムの DB 内実行、JSON コレクションをグラフのデータソースとする構成、RDF グラフでの分析実行にも対応します <span class="src">S01</span>。Spatial and Graph は追加ライセンス不要です <span class="src">S13</span>。</p>
+
+<h3>19.3 空間・Text・その他</h3>
+<ul>
+<li><b>Spatial</b>：3D モデルと解析、GeoRaster の REST API、ベクタータイル生成 API <span class="src">S01</span>。</li>
+<li><b>Oracle Text</b>：自動メンテナンス付きテキスト索引、対応言語の拡張 <span class="src">S01</span>。</li>
+<li><b>データレイク連携</b>：Apache Iceberg／オブジェクトストレージ、<code>DATALAKE_ACCELERATOR_CONFIG</code> パラメータ（RU 23.26.3 で追加）、Oracle SQL Access to Kafka <span class="src">S21</span><span class="src">S01</span>。</li>
+<li><b>ブロックチェーン表・イミュータブル表</b>：改ざん検知、行バージョン、対署名、並列検証 <span class="src">S01</span>。</li>
+</ul>
+
+<h3>19.4 制約事項・注意点</h3>
+<ul>
+<li>Duality View には識別子フィールド（<code>_id</code>）の要件があり、26ai で「Document-Identifier Field Names for Duality Views Requirements」として仕様変更が入っています。既存ビューの互換性確認が必要です <span class="src">S06</span>。</li>
+<li>XML／JSON 検索索引の挙動が 26ai で変更されています（XML and JSON Search Index Enhancements）<span class="src">S06</span>。</li>
+</ul>
+
+<h2 id="c20">20. バックアップ・リカバリとデータ移送</h2>
+
+<h3>20.1 RMAN</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>内容 <span class="src">S35</span></th></tr></thead>
+<tbody>
+<tr><td>バックアップ形式</td><td>バックアップセット（圧縮・多重化可）とイメージコピー</td></tr>
+<tr><td>増分バックアップ</td><td>レベル 0／1（累積・差分）。<b>ブロック変更トラッキング</b>で入力ファイル全走査を回避</td></tr>
+<tr><td>リポジトリ</td><td>制御ファイル（既定）またはリカバリカタログ（別 DB のスキーマ）</td></tr>
+<tr><td>保存方針</td><td><code>CONFIGURE RETENTION POLICY</code>、アーカイブログ削除方針。アーカイバルバックアップは保存方針の対象外にできる</td></tr>
+<tr><td>検証</td><td><code>VALIDATE</code>／<code>BACKUP VALIDATE</code>。破損ブロックは <code>V$DATABASE_BLOCK_CORRUPTION</code> に記録</td></tr>
+<tr><td>ブロックメディアリカバリ</td><td><code>RECOVER BLOCK</code> でファイルをオフラインにせず修復</td></tr>
+<tr><td>暗号化</td><td>ディスク上のバックアップ暗号化は Advanced Security が必要。26ai で<b>既定アルゴリズムが AES256</b> に <span class="src">S01</span></td></tr>
+<tr><td>26ai の追加</td><td>不変バックアップ（Immutable Backup）、プラットフォーム間移行の簡素化、ZDLRA 向けのバージョン別 SBT ライブラリ <span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>20.2 リカバリの種類</h3>
+<ul>
+<li><b>クラッシュ／インスタンスリカバリ</b>：起動時に自動（SMON）<span class="src">S34</span>。</li>
+<li><b>メディアリカバリ</b>：<code>RESTORE</code>＋<code>RECOVER</code>。完全復旧または時点復旧（<code>SET UNTIL TIME|SCN|SEQUENCE</code>）<span class="src">S35</span>。</li>
+<li><b>フラッシュバック</b>：Query／Version Query／Transaction Query／Table／Drop／Database／Time Travel。Flashback Database はフラッシュバックログを使用し、26ai では<b>FRA 外の高速ディスクに配置可能</b> <span class="src">S35</span><span class="src">S01</span>。</li>
+</ul>
+
+<h3>20.3 データ移送</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">手段</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>Data Pump（<code>expdp</code>／<code>impdp</code>）</td><td>論理エクスポート・インポート。26ai で <code>LONG_TO_LOB</code>／<code>CONSTRAINT_NOVALIDATE</code>／<code>XMLTYPE_STORAGE_CLAUSE</code> の TRANSFORM、並列索引作成パラメータ、長い暗号化パスワード対応を追加 <span class="src">S01</span></td></tr>
+<tr><td>トランスポータブル表領域</td><td>表領域単位の高速移送</td></tr>
+<tr><td>SQL*Loader／外部表</td><td>フラットファイルの取り込み。26ai で自動パラレル直接パスロード、SODA 対応 <span class="src">S01</span></td></tr>
+<tr><td>GoldenGate</td><td>異種・双方向レプリケーション（別製品）</td></tr>
+</tbody>
+</table>
+
+<h3>20.4 制約事項・注意点</h3>
+<div class="warn"><p><b>26ai で廃止された 2 つ。</b>(1) <b>Data Recovery Advisor（DRA）</b>：<code>LIST FAILURE</code>／<code>ADVISE FAILURE</code>／<code>REPAIR FAILURE</code>／<code>CHANGE FAILURE</code> が使用不可となり、代替機能はありません。(2) <b>旧エクスポートユーティリティ <code>exp</code></b>：Data Pump（<code>expdp</code>）へ移行が必要です <span class="src">S06</span><span class="src">S35</span>。障害対応手順書・夜間バッチの両方で影響範囲の洗い出しが必要です。</p></div>
+
+<h2 id="c21">21. 高可用性と分散</h2>
+
+<h3>21.1 Oracle RAC</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">要素</th><th>内容 <span class="src">S37</span></th></tr></thead>
+<tbody>
+<tr><td>アーキテクチャ</td><td>共有ストレージ型。全インスタンスが同一 DB を同時にアクティブ利用</td></tr>
+<tr><td>Cache Fusion</td><td>インターコネクト経由でバッファを転送。GCS／GES／GRD が調整（LMS・LMD・LMON・LCK0）</td></tr>
+<tr><td>基盤</td><td>Oracle Grid Infrastructure（Clusterware＋ASM）。<b>GI のバージョンはクラスタ内の最上位 DB バージョン以上</b>が必要</td></tr>
+<tr><td>接続</td><td>SCAN（3 IP のラウンドロビン）、ノード VIP、動的データベースサービス。既定サービスは業務利用非推奨</td></tr>
+<tr><td>インスタンス固有要素</td><td>インスタンスごとに REDO スレッドと UNDO 表領域が必要</td></tr>
+<tr><td>RAC One Node</td><td>通常 1 ノード稼働。オンラインリロケーションで無停止移動。多ノード RAC へ移行可能</td></tr>
+<tr><td>26ai の変更</td><td>Policy-managed 配置／ベンダークラスタウェア／QoS Management が<b>廃止</b>。二段階ローリング更新、単一サーバのローリング保守を追加</td></tr>
+</tbody>
+</table>
+
+<h3>21.2 Oracle Data Guard</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">項目</th><th>内容 <span class="src">S36</span></th></tr></thead>
+<tbody>
+<tr><td>スタンバイ種別</td><td>物理（REDO 適用）／論理（SQL 適用）／スナップショット（更新可能・REDO は保留）</td></tr>
+<tr><td>転送モード</td><td>SYNC／ASYNC／FASTSYNC</td></tr>
+<tr><td>保護モード</td><td>最大保護（同期必須、書けなければ<b>主系を停止</b>）／最大可用性／最大パフォーマンス（既定）</td></tr>
+<tr><td>ロール遷移</td><td>スイッチオーバー（計画、データ損失なし）／フェイルオーバー（非計画）／Fast-Start Failover（自動）</td></tr>
+<tr><td>構成上限</td><td>1 構成あたり<b>スタンバイ最大 30</b></td></tr>
+<tr><td>Active Data Guard（有償）</td><td>適用中の読み取り、DML リダイレクト、Far Sync、自動ブロック修復</td></tr>
+<tr><td>26ai の追加</td><td>ハイブリッド DR での REDO 復号、PDB 単位 DG の DBCA 対応・<code>DBMS_DG</code> API、REDO 転送の TLS 認証、転送遅延に応じた REDO 優先制御、GoldenGate Per-PDB Capture との共存 <span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>21.3 分散（Globally Distributed Database）</h3>
+<ul>
+<li>シャードカタログ、シャードディレクタ（GSM）、複数シャードで構成される<b>シェアードナッシング型</b>の水平分散。</li>
+<li>26ai では <b>Raft レプリケーション</b>、ディレクトリベースシャーディング、シャーディングキー更新時の自動データ移動、コンポジットシャーディングのパーティションセット操作、並列クロスシャード DML、調整バックアップ・リストアの強化が追加 <span class="src">S01</span>。</li>
+<li><b>Oracle Globally Distributed Database の HA における GoldenGate レプリケーションは 26ai で廃止</b>されました <span class="src">S06</span>。</li>
+</ul>
+
+<h3>21.4 その他の可用性機能</h3>
+<ul>
+<li><b>Standard Edition High Availability</b>：SE2 向けのフェイルオーバー構成（26ai では DBCA が対応）<span class="src">S01</span>。</li>
+<li><b>Application Continuity／Transaction Guard</b>：障害時の実行中リクエスト再実行とコミット結果の確定。26ai で Database Native Transaction Guard、<code>DBMS_ROLLING</code> との併用対応 <span class="src">S01</span>。</li>
+<li><b>True Cache</b>：読み取りスケールアウト <span class="src">S54</span>。</li>
+</ul>
+
+<h3>21.5 制約事項・注意点</h3>
+<ul>
+<li>RAC は EE の有償オプションで、<b>SE2 では 19c 以降利用できません</b> <span class="src">S12</span>。</li>
+<li>Data Guard の「読み取り利用」は Active Data Guard（有償）です。スタンバイを MOUNT のまま保持する構成は EE 標準で可能ですが、参照系を流すと課金対象になります <span class="src">S13</span>。</li>
+</ul>
+
+<h2 id="c22">22. セキュリティ</h2>
+
+<h3>22.1 認証</h3>
+<ul>
+<li>パスワード認証（既定）、OS 認証、Kerberos、RADIUS、証明書（TLS）、<b>Microsoft Entra ID／OCI IAM の OAuth 2.0</b>、Cisco Duo などによる<b>多要素認証</b> <span class="src">S31</span>。</li>
+<li><b>パスワード最大長が 1024 バイトに拡張</b>（従来 30 バイト）。JDBC Thin・OCI／OCCI・Data Pump も長いパスワードに対応 <span class="src">S31</span>。</li>
+<li>プロファイルによるパスワードポリシー：DEFAULT は <code>FAILED_LOGIN_ATTEMPTS=10</code>、<code>PASSWORD_LIFE_TIME=180</code> 日、<code>PASSWORD_GRACE_TIME=7</code> 日、<code>PASSWORD_LOCK_TIME=1</code> 日、<code>PASSWORD_REUSE_TIME／MAX=UNLIMITED</code>、<code>INACTIVE_ACCOUNT_TIME=UNLIMITED</code>、<code>PASSWORD_ROLLOVER_TIME=0</code> <span class="src">S56</span>。</li>
+<li><b>Oracle Database 10G パスワードベリファイアは 26ai で廃止</b> <span class="src">S06</span>。</li>
+</ul>
+
+<h3>22.2 権限とアクセス制御</h3>
+<ul>
+<li>システム権限・オブジェクト権限・ロール。26ai では<b>スキーマ権限</b>（スキーマ全体に対する権限付与）が追加され、権限設計が簡素化 <span class="src">S01</span>。</li>
+<li>管理権限の分離：SYSDBA／SYSOPER／SYSBACKUP／SYSDG／SYSKM／SYSRAC。</li>
+<li>開発者向けロール <code>DB_DEVELOPER_ROLE</code>（23ai 以降）<span class="src">S01</span>。</li>
+<li>VPD（行レベル）、Data Redaction（表示マスキング、Advanced Security）、Label Security（有償）、Database Vault（有償）<span class="src">S13</span>。</li>
+<li>26ai で<b>読み取り専用ユーザー・セッション</b>、Oracle Deep Data Security、非 SYS の Oracle スキーマへのディクショナリ保護拡張を追加 <span class="src">S01</span>。</li>
+</ul>
+
+<h3>22.3 監査</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>内容 <span class="src">S30</span></th></tr></thead>
+<tbody>
+<tr><td>統合監査</td><td>唯一の対応方式。監査レコードは <code>AUDSYS.AUD$UNIFIED</code>（追記専用）に格納し、<code>UNIFIED_AUDIT_TRAIL</code> ビューで参照。既定の格納先は SYSAUX</td></tr>
+<tr><td>既定ポリシー</td><td><code>ORA_SECURECONFIG</code>（12.2 以降の新規 DB で有効）、<code>ORA_LOGIN_LOGOUT</code>（26ai 以降で既定有効）</td></tr>
+<tr><td>従来型監査</td><td><b>26ai で廃止。</b>既存設定は動作するが新規作成・変更は不可（削除のみ）。<code>AUDIT_TRAIL</code> 等のパラメータは非推奨（既定 <code>none</code>）<span class="src">S18</span></td></tr>
+<tr><td>移行</td><td>MOS ノート 2909718.1 の構文コンバータで従来型設定を統合監査へ変換</td></tr>
+<tr><td>ロール分離</td><td><code>AUDIT_ADMIN</code>（ポリシー管理）／<code>AUDIT_VIEWER</code>（参照のみ）</td></tr>
+<tr><td>26ai の追加</td><td>表・ビューの<b>列レベル</b>オブジェクト監査、<code>UNIFIED_AUDIT_TRAIL_EXCLUDE_COLUMNS</code> による機微列の除外 <span class="src">S01</span><span class="src">S21</span></td></tr>
+<tr><td>廃止された API</td><td><code>DBMS_AUDIT_MGMT.FLUSH_UNIFIED_AUDIT_TRAIL</code>、<code>AUDIT_TRAIL_WRITE</code> モード <span class="src">S20</span></td></tr>
+</tbody>
+</table>
+
+<h3>22.4 暗号化</h3>
+<ul>
+<li><b>TDE</b>：列暗号化（Advanced Security）と表領域暗号化。<code>WALLET_ROOT</code>（パス長 255 文字以内、静的、RAC は全インスタンス同一）と <code>TDE_CONFIGURATION</code> でキーストアを構成。<b><code>ENCRYPTION_WALLET_LOCATION</code> は 26ai で廃止</b> <span class="src">S52</span><span class="src">S06</span>。</li>
+<li><code>TABLESPACE_ENCRYPTION</code>：<b>クラウド既定 <code>AUTO_ENABLE</code>／オンプレ既定 <code>MANUAL_ENABLE</code></b>。<code>DECRYPT_ONLY</code> も選択可（オンプレのみ）。非推奨の <code>ENCRYPT_NEW_TABLESPACES</code> を置き換え、プライマリとスタンバイで異なるポリシーを設定可能 <span class="src">S52</span>。</li>
+<li>26ai の暗号化強化：TLS 1.3、AES-XTS による表領域暗号化、耐量子暗号（PQC）、ローカル自動ログインウォレットの改善、<code>PDB_TDE_KEY_TRANSPORT_ON_REKEY</code>（RU 23.26.3）<span class="src">S31</span><span class="src">S21</span>。</li>
+<li>FIPS 140-3 準拠モードでは <b>3DES が廃止</b>。19.22 より前に作成したウォレットは AES へ変換が必要 <span class="src">S20</span>。</li>
+</ul>
+
+<h3>22.5 SQL Firewall</h3>
+<p>26ai では SQL Firewall が<b>データベース本体に同梱</b>されました <span class="src">S01</span>。カーネル内で全ての SQL とセッションコンテキスト（クライアント IP・OS ユーザー・プログラム名）を検査し、アカウント単位の許可リストに基づいて<b>観測ログのみ</b>または<b>ブロック＋ログ</b>を行います <span class="src">S28</span>。運用は <code>DBMS_SQL_FIREWALL</code>（キャプチャ → 許可リスト生成 → 調整 → 有効化）または Oracle Data Safe から行います。</p>
+<div class="warn"><p><b>SQL Firewall の実務上の注意。</b>キャプチャ期間が短いと、四半期・年次バッチなど<b>低頻度の正当な SQL が許可リストから漏れ</b>、本番でブロックされます。また、キャプチャ期間中に不正アクセスがあれば<b>その SQL が許可リストに取り込まれます</b>。最小権限管理の代替にはなりません <span class="src">S59</span>。</p></div>
+
+<h3>22.6 制約事項・注意点</h3>
+<ul>
+<li>TLS 1.0／1.1 は 26ai で廃止。TLS 1.2／1.3 の明示が必要です <span class="src">S06</span>。</li>
+<li>Enterprise User Security（EUS）は非推奨、SQLJ・Messaging Gateway も非推奨です <span class="src">S06</span>。</li>
+</ul>
+
+<h2 id="c23">23. ネットワークと接続管理</h2>
+
+<h3>23.1 構成要素</h3>
+<table class="tbl">
+<thead><tr><th style="width:210px">要素</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>リスナー</td><td>既定 TCP 1521。<code>listener.ora</code>／<code>lsnrctl</code>。LREG が動的登録</td></tr>
+<tr><td>サービス名</td><td>接続先 DB／PDB の識別子。PDB ごとに既定サービスが作られる</td></tr>
+<tr><td>Easy Connect</td><td><code>//host:port/service</code> 形式。26ai は LDAPS／LDAP 対応の Easy Connect Plus <span class="src">S01</span></td></tr>
+<tr><td>tnsnames.ora／sqlnet.ora</td><td>ネットサービス名定義／プロトコル・暗号・認証設定</td></tr>
+<tr><td>CMAN-TDM</td><td>プロキシによる接続多重化、IP レート制限、直接パス対応 <span class="src">S01</span></td></tr>
+<tr><td>Centralized Configuration Providers</td><td>接続構成を外部（OCI など）から集中提供 <span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>23.2 クライアント互換性</h3>
+<ul>
+<li><b>32 ビットクライアントは 26ai で廃止</b>。64 ビットクライアントへの移行が必要（旧 32 ビットクライアントの継続使用は互換性マトリクスの範囲内）<span class="src">S06</span>。</li>
+<li>JDBC／ODP.NET／OCI／ODBC が BOOLEAN・VECTOR 型、パイプライン処理、OpenTelemetry などに対応 <span class="src">S01</span>。</li>
+<li>Oracle JDBC-OCI（Thick）ドライバは非推奨 <span class="src">S06</span>。</li>
+</ul>
+
+<h3>23.3 制約事項・注意点</h3>
+<ul>
+<li><code>ADD_SSLV3_TO_DEFAULT</code>（SSLv3）は廃止パラメータです <span class="src">S06</span>。</li>
+<li>接続数が多い構成では、専用サーバのままだとプロセス数とメモリが線形に増えます。DRCP または CMAN-TDM の採用を検討します <span class="src">S01</span>。</li>
+</ul>
+
+<h2 id="c24">24. 管理・監視・診断</h2>
+
+<h3>24.1 パフォーマンス情報基盤</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">機能</th><th>内容</th><th style="width:150px">ライセンス</th></tr></thead>
+<tbody>
+<tr><td>AWR</td><td>既定で<b>1 時間ごとにスナップショット、8 日間保持</b>。<code>DBMS_WORKLOAD_REPOSITORY.MODIFY_SNAPSHOT_SETTINGS</code> で変更 <span class="src">S57</span></td><td>Diagnostics Pack</td></tr>
+<tr><td>ASH</td><td>アクティブセッション履歴のサンプリング（MMNL が書き出し）</td><td>Diagnostics Pack</td></tr>
+<tr><td>ADDM</td><td>AWR に基づく自動診断</td><td>Diagnostics Pack</td></tr>
+<tr><td>SQL Tuning Advisor 等</td><td>SQL 単位のチューニング提案</td><td>Tuning Pack</td></tr>
+<tr><td><code>V$</code>／<code>GV$</code> ビュー</td><td>リアルタイムの待機・セッション・SQL 情報</td><td>追加ライセンス不要</td></tr>
+</tbody>
+</table>
+
+<h3>24.2 診断基盤（ADR）</h3>
+<ul>
+<li>ADR（<code>ADR_BASE/diag/rdbms/DB_NAME/SID</code>）にアラートログ、attention log、DDL log、トレース、インシデントを集約 <span class="src">S34</span>。</li>
+<li>26ai では <code>ALERT_LOG_MAX_SIZE</code>／<code>DEBUG_LOG_MAX_SIZE</code>（RU 23.9）でログサイズを制御可能 <span class="src">S21</span>。</li>
+<li>26ai の診断強化：Network Monitor（NMON）、Oracle Update Advisor、SQL Diagnostic Report、<code>DBMS_DICTIONARY_CHECK</code>、Database Observability、Telemetry Streaming <span class="src">S01</span>。</li>
+</ul>
+
+<h3>24.3 自動化・リソース制御</h3>
+<ul>
+<li><b>DBMS_SCHEDULER</b>：ジョブ・プログラム・スケジュール・ウィンドウ・チェーン。<code>JOB_QUEUE_PROCESSES</code>（0〜4000）で同時実行数を制御 <span class="src">S65</span>。DBMS_JOB は非推奨。</li>
+<li><b>Database Resource Manager</b>：CPU 配分、パラレル度上限、アイドル制限、インスタンスケージング（<code>CPU_COUNT</code>）<span class="src">S65</span>。26ai ではインスタンス間リソース管理、パラレル処理リソース管理の強化 <span class="src">S01</span>。</li>
+<li><b>自動メンテナンスタスク</b>：統計収集、セグメントアドバイザ、自動 SQL チューニング（<b>Tuning Pack 対象</b>）。</li>
+</ul>
+
+<h3>24.4 ツール</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">ツール</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>SQL Developer</td><td>無償の GUI（開発・管理・移行）</td></tr>
+<tr><td>SQLcl</td><td>コマンドライン（SQL*Plus 上位互換、出力形式・履歴・スクリプト）</td></tr>
+<tr><td>Database Actions／ORDS</td><td>ブラウザからの SQL 実行、REST 公開</td></tr>
+<tr><td>Enterprise Manager Cloud Control</td><td>大規模運用の統合監視（別製品）。<b>EM Database Express は 26ai で廃止</b> <span class="src">S06</span></td></tr>
+<tr><td>DBCA／NETCA／DBUA</td><td>DB 作成／ネットワーク構成／<b>DBUA は 26ai で廃止</b></td></tr>
+<tr><td>AutoUpgrade</td><td>26ai における唯一のアップグレード手段（Replay Upgrade と併せて）。REST API 対応 <span class="src">S01</span></td></tr>
+</tbody>
+</table>
+
+<h3>24.5 制約事項・注意点</h3>
+<ul>
+<li>AWR／ASH／ADDM は Diagnostics Pack が必要です。<b>SE2 では利用できません</b>。監視設計の前に契約確認が必須です <span class="src">S13</span>。</li>
+<li>26ai の推奨管理ツールは OCI Database Management、Enterprise Manager Cloud Control、SQL Developer（Web／デスクトップ）です <span class="src">S06</span>。</li>
+</ul>
+
+<h2 id="c25">25. 非推奨・廃止機能とアップグレード</h2>
+
+<h3>25.1 26ai で廃止（desupported）された主な機能</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:280px">廃止された機能</th><th>影響と代替 <span class="src">S06</span></th></tr></thead>
+<tbody>
+<tr><td>DBUA および手動アップグレード方式</td><td>Parallel Upgrade Utility（<code>dbupgrade</code>／<code>catctl.pl</code>）を含め廃止。<b>AutoUpgrade または Replay Upgrade のみ</b></td></tr>
+<tr><td>従来型監査（Traditional Auditing）</td><td>新規作成・変更不可（既存は動作、削除のみ可）。統合監査へ移行。関連の初期化パラメータは非推奨</td></tr>
+<tr><td>旧エクスポートユーティリティ <code>exp</code></td><td>Data Pump（<code>expdp</code>）へ</td></tr>
+<tr><td>Oracle Enterprise Manager Database Express</td><td>21c で非推奨、26ai で廃止。OCI Database Management／EM Cloud Control／SQL Developer（Web・デスクトップ）へ</td></tr>
+<tr><td>Data Recovery Advisor（DRA）</td><td><code>LIST／ADVISE／REPAIR／CHANGE FAILURE</code> が廃止。<b>代替機能なし</b> <span class="src">S35</span></td></tr>
+<tr><td>TLS 1.0／1.1、SSLv3 関連パラメータ</td><td>TLS 1.2／1.3 を明示。推奨は TLS 1.3</td></tr>
+<tr><td>32 ビット Oracle Database クライアント</td><td>64 ビットクライアントへ</td></tr>
+<tr><td>Oracle Database 10G パスワードベリファイア</td><td>より強いベリファイアへ移行</td></tr>
+<tr><td><code>ENCRYPTION_WALLET_LOCATION</code> パラメータ</td><td><code>WALLET_ROOT</code>＋<code>TDE_CONFIGURATION</code> へ <span class="src">S52</span></td></tr>
+<tr><td>3DES（FIPS 140-3 準拠モード）</td><td>AES へ移行。19.22 以前のウォレットは変換が必要 <span class="src">S20</span></td></tr>
+<tr><td>Globally Distributed Database HA 用 GoldenGate レプリケーション</td><td>Raft レプリケーション等へ</td></tr>
+<tr><td>RAC の Policy-managed 配置／ベンダークラスタウェア／QoS Management</td><td>server-managed 構成、Oracle Clusterware へ <span class="src">S37</span></td></tr>
+<tr><td><code>DBMS_AUDIT_MGMT.FLUSH_UNIFIED_AUDIT_TRAIL</code>／<code>AUDIT_TRAIL_WRITE</code> モード</td><td>廃止 <span class="src">S20</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>25.2 非推奨（deprecated）となった主な機能</h3>
+<ul>
+<li>Enterprise User Security（EUS）、Zero Downtime Upgrade（ZDU）、SQLJ、Oracle Messaging Gateway、<code>DBMS_HANG_MANAGER</code>、JDBC-OCI（Thick）ドライバ、OPatch／OPatchAuto による out-of-place パッチ適用 <span class="src">S06</span>。</li>
+<li>パラメータ：<code>ENCRYPT_NEW_TABLESPACES</code>、従来型監査関連パラメータ（<code>AUDIT_TRAIL</code> ほか）<span class="src">S06</span><span class="src">S18</span>。</li>
+<li>ビュー：<code>V$PQ_SLAVE</code>、<code>V$RECOVERY_SLAVE</code> ほか <span class="src">S06</span>。</li>
+<li>Oracle OLAP は非推奨期間が延長されました <span class="src">S06</span>。</li>
+<li><b>ストアドアウトラインは本リリースが最終</b>。SQL 計画ベースラインへ移行 <span class="src">S06</span>。</li>
+</ul>
+
+<h3>25.3 動作変更（behavior changes）</h3>
+<table class="tbl">
+<thead><tr><th style="width:280px">変更点</th><th>内容 <span class="src">S06</span></th></tr></thead>
+<tbody>
+<tr><td>リリース番号の変更</td><td><code>VERSION_FULL</code> が 5 セグメント化。版数を解析するスクリプト・監視の改修が必要</td></tr>
+<tr><td>BIGFILE 既定化</td><td>新規作成 DB の SYSTEM／SYSAUX／USERS が BIGFILE。既存 DB は影響なし</td></tr>
+<tr><td>PDB タイムゾーン</td><td><code>SYSDATE</code>／<code>SYSTIMESTAMP</code> を PDB 単位で管理可能（<code>TIME_AT_DBTIMEZONE</code>）。既定は従来動作</td></tr>
+<tr><td>Duality View の識別子要件</td><td>ドキュメント識別子フィールド名の要件変更</td></tr>
+<tr><td>XML／JSON 検索索引</td><td>索引の挙動が変更</td></tr>
+<tr><td><code>JSON_VALUE</code> と BOOLEAN</td><td>JSON の真偽値に対する挙動変更</td></tr>
+<tr><td>datapatch のブロッキング</td><td>パッチ適用中のセッションブロッキング挙動が変更</td></tr>
+<tr><td>読み取り専用 Oracle ホーム</td><td>構成の既定・運用方針に関する記載が更新</td></tr>
+</tbody>
+</table>
+
+<h3>25.4 アップグレード計画の要点</h3>
+<ol>
+<li><b>経路の確認</b>：19c／21c は直接、18c 以前は経由が必要（第 2 章参照）<span class="src">S07</span>。</li>
+<li><b>非 CDB からの移行</b>：21c 以降は CDB のみ。非 CDB は PDB へ変換（プラグイン）します <span class="src">S14</span>。</li>
+<li><b>廃止機能の棚卸し</b>：従来型監査、<code>exp</code>、DRA、EM Express、32 ビットクライアント、TLS 1.0／1.1、ストアドアウトラインの使用有無を事前に調査。</li>
+<li><b>AutoUpgrade への移行</b>：手順書・自動化スクリプトの全面改訂。26ai の AutoUpgrade は RU アップグレード、TDE 環境のキーストアアクセス、異なるシステムへの unplug-plug アップグレード、REST API に対応 <span class="src">S01</span>。</li>
+<li><b><code>COMPATIBLE</code> の扱い</b>：アップグレード直後は引き上げず、一定期間検証してから上げます。RU 23.9 以降は <code>ALTER DATABASE SET DOWNGRADE COMPATIBILITY TO ...</code> による動的変更が可能ですが、パラメータファイルの更新を忘れると再起動時に戻ります <span class="src">S25</span>。</li>
+<li><b>監視・資産管理の改修</b>：<code>VERSION_FULL</code> 形式変更への対応。</li>
+</ol>
+
+<h2 id="c26">26. SQL Server 詳細対照</h2>
+<p class="lead">本章は SQL Server（2012／2008 R2 世代を基準とし、現行世代での変化を注記）と Oracle AI Database 26ai の対照を、設計・運用の観点ごとに整理したものです。第0編第4章の用語対応表と併せて使用してください。</p>
+
+<h3>26.1 アーキテクチャ対照</h3>
+<div class="tbl-wrap">
+<table class="tbl cmp">
+<thead><tr><th style="width:180px">観点</th><th class="w-ora">SQL Server</th><th>Oracle AI Database 26ai</th></tr></thead>
+<tbody>
+<tr><td>インスタンスと DB</td><td>1 インスタンスに多数の DB</td><td>1 インスタンスに 1 データベース（CDB）。業務単位の分離は PDB <span class="src">S14</span></td></tr>
+<tr><td>プロセスモデル</td><td>単一プロセス＋スレッド（SQLOS スケジューラ）</td><td>役割別の複数プロセス（DBW・LGWR・CKPT・SMON・PMON ほか）<span class="src">S27</span></td></tr>
+<tr><td>メモリ</td><td><code>max server memory</code> による一括制御</td><td>SGA（共有）と PGA（プロセス専用）を分離。26ai は <code>MEMORY_SIZE</code> による統合管理も可 <span class="src">S16</span></td></tr>
+<tr><td>ログ</td><td>トランザクションログ（DB ごと、.ldf）</td><td>REDO ログ（CDB 共通、グループ多重化、循環）＋アーカイブ REDO <span class="src">S32</span></td></tr>
+<tr><td>行バージョン</td><td>tempdb のバージョンストア（RCSI／SI 有効時）</td><td>UNDO 表領域（常時）<span class="src">S29</span></td></tr>
+<tr><td>一時領域</td><td>tempdb（共有・単一）</td><td>一時表領域（ユーザー単位割当）＋UNDO に役割分離 <span class="src">S33</span></td></tr>
+<tr><td>ページ／ブロック</td><td>8KB 固定</td><td>既定 8KB、作成時に 2K〜32K を選択（変更不可）<span class="src">S44</span></td></tr>
+<tr><td>ストレージ抽象化</td><td>OS ファイル／記憶域プール</td><td>Oracle ASM／OMF／PMEM Filestore <span class="src">S32</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>26.2 同時実行制御の対照</h3>
+<div class="tbl-wrap">
+<table class="tbl cmp">
+<thead><tr><th style="width:180px">観点</th><th class="w-ora">SQL Server <span class="src">S62</span></th><th>Oracle <span class="src">S29</span></th></tr></thead>
+<tbody>
+<tr><td>既定の分離レベル</td><td>READ COMMITTED（既定は共有ロック方式。<code>READ_COMMITTED_SNAPSHOT=ON</code> で行バージョン方式）</td><td>READ COMMITTED（常に UNDO によるスナップショット読み）</td></tr>
+<tr><td>READ UNCOMMITTED</td><td>あり（NOLOCK）</td><td><b>なし</b></td></tr>
+<tr><td>REPEATABLE READ</td><td>あり</td><td><b>なし</b>（SERIALIZABLE が包含）</td></tr>
+<tr><td>SNAPSHOT</td><td>あり（tempdb バージョンストア）</td><td>SERIALIZABLE／READ ONLY が相当</td></tr>
+<tr><td>SERIALIZABLE の実装</td><td>範囲ロック（悲観的）</td><td>楽観的。競合時 <code>ORA-08177</code></td></tr>
+<tr><td>読み取りとロック</td><td>既定では共有ロックを取得（ブロックし得る）</td><td>読み取りはロックを取得しない</td></tr>
+<tr><td>ロックエスカレーション</td><td>あり（行→ページ→表）</td><td><b>なし</b></td></tr>
+<tr><td>デッドロック時の挙動</td><td>トランザクション全体をロールバック</td><td>該当<b>文</b>をロールバック（<code>ORA-00060</code>）</td></tr>
+<tr><td>版管理の副作用</td><td>tempdb 肥大</td><td>UNDO 不足で <code>ORA-01555</code></td></tr>
+<tr><td>優先度制御</td><td>—</td><td>Priority Transactions（低優先度 Tx の自動ロールバック）<span class="src">S53</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>26.3 機能対照（可用性・性能・セキュリティ）</h3>
+<div class="tbl-wrap">
+<table class="tbl cmp">
+<thead><tr><th style="width:180px">領域</th><th class="w-ora">SQL Server</th><th>Oracle（括弧内はライセンス区分）</th></tr></thead>
+<tbody>
+<tr><td>クラスタ</td><td>フェールオーバークラスターインスタンス（FCI）</td><td>RAC（有償オプション、全ノードアクティブ）／RAC One Node／SE2 向け Standard Edition HA <span class="src">S37</span></td></tr>
+<tr><td>レプリカ</td><td>Always On 可用性グループ</td><td>Data Guard（EE 標準）／Active Data Guard（有償）／最大 30 スタンバイ <span class="src">S36</span></td></tr>
+<tr><td>異種レプリケーション</td><td>レプリケーション（トランザクション／マージ）</td><td>GoldenGate（別製品）</td></tr>
+<tr><td>水平分散</td><td>—</td><td>Globally Distributed Database（Raft レプリケーション対応）<span class="src">S01</span></td></tr>
+<tr><td>読み取りキャッシュ</td><td>読み取り可能セカンダリ</td><td>Active Data Guard／True Cache（26ai）<span class="src">S54</span></td></tr>
+<tr><td>列指向</td><td>列ストア索引（永続、Enterprise／Standard 一部）</td><td>Database In-Memory（有償、メモリ常駐・非永続。Base Level 16GB）<span class="src">S50</span></td></tr>
+<tr><td>インメモリ OLTP</td><td>メモリ最適化テーブル</td><td>Memoptimize for Read／Write（Fast Ingest）<span class="src">S26</span></td></tr>
+<tr><td>パーティション</td><td>標準機能（2016 SP1 以降は Standard でも可）</td><td><b>Partitioning は有償オプション</b> <span class="src">S13</span></td></tr>
+<tr><td>圧縮</td><td>行・ページ圧縮</td><td>Basic 圧縮（標準）／Advanced Compression（有償）／HCC（対象ストレージ限定）</td></tr>
+<tr><td>TDE</td><td>Enterprise（2019 以降 Standard でも一部可）</td><td>表領域 TDE／列 TDE（Advanced Security）。<code>TABLESPACE_ENCRYPTION</code> で新規表領域の方針を制御 <span class="src">S52</span></td></tr>
+<tr><td>行レベルセキュリティ</td><td>RLS（2016〜）</td><td>VPD（標準）／Label Security（有償）</td></tr>
+<tr><td>マスキング</td><td>動的データマスク</td><td>Data Redaction（Advanced Security）</td></tr>
+<tr><td>SQL インジェクション対策</td><td>—（アプリ側）</td><td><b>SQL Firewall（26ai 本体同梱）</b> <span class="src">S28</span></td></tr>
+<tr><td>監査</td><td>SQL Server Audit</td><td>統合監査（従来型は 26ai で廃止）<span class="src">S30</span></td></tr>
+<tr><td>ベクトル検索</td><td>vector 型（2025 以降）</td><td>AI Vector Search（VECTOR 型・HNSW／IVF・ハイブリッド索引）<span class="src">S22</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>26.4 上限値の対照</h3>
+<div class="tbl-wrap">
+<table class="tbl cmp">
+<thead><tr><th style="width:230px">項目</th><th class="w-ora">SQL Server <span class="src">S61</span></th><th>Oracle <span class="src">S09</span><span class="src">S10</span><span class="src">S19</span></th></tr></thead>
+<tbody>
+<tr><td>表あたりの列数</td><td>1,024（スパース列セットで 30,000）</td><td>1,000（<code>MAX_COLUMNS=EXTENDED</code> で 4,096）</td></tr>
+<tr><td>索引キーの列数</td><td>32</td><td>32（ビットマップ索引は 30）</td></tr>
+<tr><td>索引キーのサイズ</td><td>クラスタ化 900 バイト／非クラスタ化 1,700 バイト</td><td>ブロックサイズの約 75%（8K ブロックで約 6KB）</td></tr>
+<tr><td>行サイズ</td><td>8,060 バイト</td><td>ブロックに依存（超過時は行連鎖）</td></tr>
+<tr><td>識別子長</td><td>128 文字</td><td>128 バイト（12.2 以降）</td></tr>
+<tr><td>DB サイズ</td><td>524,272 TB</td><td>BIGFILE 表領域 1 つで 32TB（8K ブロック）〜128TB（32K ブロック）、表領域数 64K</td></tr>
+<tr><td>DB／インスタンス数</td><td>1 インスタンスに 32,767 DB／1 台に 50 インスタンス</td><td>1 インスタンス 1 CDB。PDB は <code>MAX_PDBS</code>（既定 5／254／4098）<span class="src">S15</span></td></tr>
+<tr><td>データファイル数</td><td>1 DB に 32,767</td><td>1 DB に 65,533、1 表領域に通常 1,023</td></tr>
+<tr><td>パーティション数</td><td>15,000</td><td>1024K − 1</td></tr>
+<tr><td>ユーザー接続</td><td>32,767</td><td><code>SESSIONS</code> 最大 262,143（<code>PROCESSES</code> 依存）<span class="src">S43</span></td></tr>
+<tr><td>文字列型</td><td>varchar 8,000／varchar(max) 2GB</td><td>VARCHAR2 4,000（EXTENDED で 32,767）／CLOB 8TB〜128TB</td></tr>
+<tr><td>数値精度</td><td>decimal 38 桁</td><td>NUMBER 38 桁</td></tr>
+<tr><td>副問い合わせのネスト</td><td>32</td><td>255（WHERE 句）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>26.5 運用作業の対照</h3>
+<div class="tbl-wrap">
+<table class="tbl cmp">
+<thead><tr><th style="width:230px">作業</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>フルバックアップ</td><td><code>BACKUP DATABASE db TO DISK='...'</code></td><td><code>RMAN&gt; BACKUP DATABASE PLUS ARCHIVELOG;</code></td></tr>
+<tr><td>ログバックアップ</td><td><code>BACKUP LOG</code>（スケジュール）</td><td>ARCn が自動アーカイブ、RMAN でバックアップ</td></tr>
+<tr><td>時点復旧</td><td><code>RESTORE DATABASE ... STOPAT</code></td><td><code>SET UNTIL TIME</code> ＋ <code>RESTORE</code>／<code>RECOVER</code></td></tr>
+<tr><td>誤操作の巻き戻し</td><td>ログからの復元（時間がかかる）</td><td>フラッシュバック（Query／Table／Drop／Database）<span class="src">S35</span></td></tr>
+<tr><td>統計更新</td><td><code>UPDATE STATISTICS</code>／自動更新</td><td><code>DBMS_STATS.GATHER_*</code>／自動タスク</td></tr>
+<tr><td>索引再構築</td><td><code>ALTER INDEX ... REBUILD</code></td><td><code>ALTER INDEX ... REBUILD [ONLINE]</code></td></tr>
+<tr><td>整合性検査</td><td><code>DBCC CHECKDB</code></td><td><code>RMAN VALIDATE</code>／<code>DBVERIFY</code>／<code>ANALYZE ... VALIDATE STRUCTURE</code></td></tr>
+<tr><td>ジョブ</td><td>SQL Server Agent</td><td><code>DBMS_SCHEDULER</code></td></tr>
+<tr><td>性能分析</td><td>クエリストア／拡張イベント（追加費用なし）</td><td>AWR／ASH／ADDM（<b>Diagnostics Pack が必要</b>）<span class="src">S13</span></td></tr>
+<tr><td>アップグレード</td><td>インプレース／並行構築</td><td>AutoUpgrade（26ai では必須）／PDB のプラグイン移行 <span class="src">S06</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>26.6 移行時に検討すべき論点</h3>
+<ol>
+<li><b>NULL と空文字。</b>Oracle は <code>''</code> を NULL として扱うため、条件式・制約・集計の結果が変わります。</li>
+<li><b>トランザクション境界。</b>Oracle は明示 <code>COMMIT</code> が必要で、DDL は暗黙コミットします。</li>
+<li><b>識別子の大文字小文字。</b>未引用識別子は大文字に正規化されます。</li>
+<li><b>日付型。</b>Oracle の <code>DATE</code> は時刻を含みます。SQL Server の <code>date</code>／<code>datetime2</code> との対応付けを明示します。</li>
+<li><b>連番。</b><code>IDENTITY</code> は Oracle 12c 以降の <code>GENERATED AS IDENTITY</code> またはシーケンスへ。</li>
+<li><b>一時表。</b><code>#temp</code> はグローバル一時表（定義は永続）またはプライベート一時表へ。</li>
+<li><b>ロックヒント。</b><code>NOLOCK</code> は不要。<code>READPAST</code> 等に相当する制御は <code>SKIP LOCKED</code> などで表現します。</li>
+<li><b>エラーハンドリング。</b><code>TRY...CATCH</code> は <code>EXCEPTION</code> ブロックへ。エラー番号体系（ORA-）も異なります。</li>
+<li><b>オプション課金の確認。</b>SQL Server Enterprise で標準的に使っていた機能（パーティション、TDE、圧縮、性能分析）が Oracle では有償オプションに該当しないか、設計初期に確認します <span class="src">S13</span>。</li>
+<li><b>26ai 固有の変更。</b>従来型監査の廃止、DBUA 廃止、BIGFILE 既定化、<code>VERSION_FULL</code> 形式変更は、移行時の手順書・監視設計に直接影響します <span class="src">S06</span>。</li>
+</ol>
+
+<h3>26.7 制約事項・注意点</h3>
+<ul>
+<li>SQL Server 側の上限値は Microsoft Learn の SQL Server 2016 以降の公開値です <span class="src">S61</span>。2012／2008 R2 では一部異なります（例：非クラスタ化索引キーは 900 バイト）。</li>
+<li>本章は機能の「相当物」を示すもので、性能特性・運用手順の等価性を意味しません。実際の移行では PoC による検証が前提です。</li>
+</ul>
+
+<footer>
+第I編 技術仕様書（ORA-SPEC-2026-01）v1.0／2026-09-19<br>
+本文中の出典番号は<a href="03_source_list.html">別冊 出典一覧表</a>に対応。数値の一覧は<a href="02_parameter_sheet.html">第II編 パラメータシート</a>を参照。
+</footer>
+
+</div>
+</body>
+</html>

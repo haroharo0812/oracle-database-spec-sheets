@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第0編 初心者向け解説 — Oracle AI Database 26ai（SQL Server 経験者向け）</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html">表紙・構成</a>
+  <a href="00_beginner_guide.html" class="current">第0編 初心者向け解説</a>
+  <a href="01_technical_spec.html">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">PART 0 / BEGINNER GUIDE</p>
+  <h1>第0編　初心者向け解説<br><span style="font-size:18px">Oracle AI Database 26ai を SQL Server の言葉で理解する</span></h1>
+  <table>
+    <tr><th>文書番号</th><td>ORA-INTRO-2026-01／v1.0／2026-09-19</td></tr>
+    <tr><th>想定読者</th><td>Microsoft SQL Server（〜2012 世代）の設計・構築・運用経験があり、Oracle は未経験または久しぶりという方</td></tr>
+    <tr><th>到達目標</th><td>(1) Oracle の用語を SQL Server の用語に対応づけて読める (2) アーキテクチャの違いが設計判断に与える影響を説明できる (3) 検証環境を自力で作り、基本操作ができる</td></tr>
+    <tr><th>本編の方針</th><td>全章に <span class="tag mss">SQL Server との違い</span> を併記。数値の根拠は第II編パラメータシート、出典は別冊に対応</td></tr>
+  </table>
+</div>
+
+<div class="toc">
+<h2>目次</h2>
+<ol>
+<li><a href="#c1">Oracle Database とは — 2026 年時点の姿</a></li>
+<li><a href="#c2">版数の読み方とサポート期限</a></li>
+<li><a href="#c3">エディションとライセンスの考え方</a></li>
+<li><a href="#c4">用語対応表 — ここを間違えるとすべてずれる</a></li>
+<li><a href="#c5">インスタンスとデータベース、CDB と PDB</a></li>
+<li><a href="#c6">メモリ構造（SGA と PGA）</a></li>
+<li><a href="#c7">プロセス構造 — Oracle はプロセスの集まり</a></li>
+<li><a href="#c8">記憶域 — 表領域・データファイル・ブロック</a></li>
+<li><a href="#c9">トランザクションと読み取り一貫性 — なぜ NOLOCK が要らないのか</a></li>
+<li><a href="#c10">ユーザー・スキーマ・権限</a></li>
+<li><a href="#c11">SQL と PL/SQL — T-SQL との違い</a></li>
+<li><a href="#c12">バックアップとリカバリ</a></li>
+<li><a href="#c13">高可用性と災害対策</a></li>
+<li><a href="#c14">監視とチューニングの入口</a></li>
+<li><a href="#c15">学習環境の作り方（Free 版・接続・ツール）</a></li>
+<li><a href="#c16">SQL Server 経験者が踏みやすい罠 12 選</a></li>
+</ol>
+</div>
+
+<h2 id="c1">1. Oracle Database とは — 2026 年時点の姿</h2>
+<p class="lead">Oracle Database は 1979 年から続くリレーショナルデータベースで、現在の最新版は <b>Oracle AI Database 26ai</b>（内部バージョン 23.26.x）です。2025 年に製品名が「Oracle Database」から「Oracle AI Database」へ改称され、23ai は 26ai に置き換えられました。</p>
+
+<h3>1.1 まず押さえる 3 つの性格</h3>
+<ul>
+<li><b>単一製品・多機能・オプション課金。</b>SQL Server が「Standard／Enterprise というエディションに機能が束になっている」のに対し、Oracle は「Enterprise Edition という土台＋有償オプション（パーティショニング、RAC、In-Memory、Advanced Security など）を個別に買い足す」形です。したがって<b>使えてしまう機能と買っている機能が一致しない</b>のが Oracle 運用最大の注意点です。</li>
+<li><b>プラットフォーム非依存。</b>Linux／AIX／Solaris／Windows など複数 OS で動作し、実運用の主流は Linux x86-64 です。SQL Server が Windows 中心（2017 以降 Linux 対応）だったのとは出自が逆です。</li>
+<li><b>マルチモデル志向。</b>リレーショナルに加え、JSON、XML、グラフ（SQL/PGQ）、空間、そして 23ai 以降は <b>ベクトル（VECTOR 型）</b>をひとつのエンジンで扱います。26ai は「AI を外に出さず、データのある場所で処理する」という設計思想を製品名に掲げています。</li>
+</ul>
+
+<h3>1.2 26ai で何が新しいのか（概観）</h3>
+<table class="tbl">
+<thead><tr><th style="width:200px">領域</th><th>代表的な機能</th></tr></thead>
+<tbody>
+<tr><td>AI</td><td>AI Vector Search（VECTOR 型、HNSW／IVF 索引、ハイブリッド検索）、In-Database ONNX モデル、Select AI（自然言語から SQL 生成）</td></tr>
+<tr><td>開発</td><td>BOOLEAN 型、<code>IF [NOT] EXISTS</code>、FROM 句を省略した <code>SELECT</code>、<code>GROUP BY</code> の別名・位置指定、<code>QUALIFY</code> 句、JSON Relational Duality View、JavaScript（MLE）ストアドプログラム</td></tr>
+<tr><td>可用性</td><td>True Cache（読み取り専用キャッシュ DB）、Globally Distributed Database の Raft レプリケーション、PDB 単位の Data Guard</td></tr>
+<tr><td>同時実行</td><td>Lock-Free Reservation（在庫カウンタ等のホットな行の競合対策）、Priority Transactions（優先度の低いトランザクションをロールバックさせる）、Sessionless Transactions</td></tr>
+<tr><td>セキュリティ</td><td>SQL Firewall の本体同梱、パスワード長 1024 バイト、TLS 1.3、耐量子暗号、多要素認証</td></tr>
+<tr><td>運用</td><td>統合メモリ管理（<code>MEMORY_SIZE</code>）、Wide Tables（4096 列）、BIGFILE 既定化、AutoUpgrade の RU アップグレード対応</td></tr>
+</tbody>
+</table>
+<div class="note"><p><b>SQL Server 経験者への一言。</b>SQL Server 2012 の時代に「インメモリ OLTP」「列ストア索引」「AlwaysOn」が登場したのと同じ位置づけで、Oracle 側にも In-Memory 列ストア（有償オプション）、Data Guard（EE 標準）、RAC（有償オプション）があります。<b>機能があるかどうかではなく、どのエディション／オプションに属するか</b>を常にセットで確認するのが Oracle の流儀です。</p></div>
+
+<h2 id="c2">2. 版数の読み方とサポート期限</h2>
+
+<h3>2.1 版数の歴史と現在</h3>
+<p>Oracle の版数表記は数年ごとに変わっており、これが混乱の元になります。現在までの流れは次のとおりです。</p>
+<div class="fig">  8i / 9i         … i = internet（1999〜）
+  10g / 11g       … g = grid（2003〜）
+  12c / 18c / 19c / 21c … c = cloud（2013〜）
+  23ai            … ai = AI（2024 GA）
+  26ai            … 23ai を置き換える最新 LTS（2025-10〜）。内部版数は 23.26.x のまま</div>
+<p>26ai の版数 <code>23.26.1</code> は「<b>23</b>＝基底リリース（23ai と同じコード）」「<b>26</b>＝西暦の下 2 桁」「<b>1</b>＝その年の四半期リリース更新（RU）番号」を意味します。つまり 2026 年 1 月の RU が 23.26.1、4 月が 23.26.2、7 月が 23.26.3 です。</p>
+<div class="warn">
+<p><b>落とし穴 1。</b>26ai では <code>VERSION_FULL</code> が 5 桁表記（例 <code>23.26.0.24.03</code>＝基底・年・四半期・MRP・recut）になりました。<b>19.8.0.0.0 のような 4 桁前提で版数を文字列解析している監視・資産管理スクリプトは動かなくなります。</b></p>
+<p><b>落とし穴 2。</b>すでに 23ai を運用している場合、26ai へは<b>アップグレードではなく RU の適用</b>で到達します（2025 年 10 月の 23.26.0 以降）。一方 19c／21c からは通常のアップグレードが必要です。</p>
+</div>
+
+<h3>2.2 サポート期限（2026-09 時点）</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">リリース</th><th style="width:150px">Premier Support</th><th style="width:200px">Extended Support</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td>Oracle Database 19c</td><td>2029-12-31</td><td>2030-01-01 〜 2032-12-31</td><td>当初予定から二度延長。2027-05-01 以降、AIX／Solaris／Windows 等での Java 8 関連サードパーティ更新は対象外</td></tr>
+<tr><td>Oracle Database 21c</td><td>2027-07-31</td><td>提供なし（イノベーションリリース）</td><td>短期リリース。長期運用には不適</td></tr>
+<tr><td>Oracle Database 23ai／Oracle AI Database 26ai</td><td>2031-12-31</td><td>未確定（TBD）</td><td>23ai の Premier は 2029 から 2031 へ 2 年延長。26ai は 23ai の LTS 資格を引き継ぐ</td></tr>
+</tbody>
+</table>
+<p>19c を 2029 年まで引っ張れるため「急いで上げなくてよい」と判断しがちですが、<b>19c の Premier と 26ai の Premier の差は 2 年しかありません</b>。19c を Extended（有償）まで使うと 2032 年、26ai の Premier は 2031 年なので、長期計画では 26ai への移行が前提になります。</p>
+<table class="tbl cmp">
+<thead><tr><th style="width:170px">観点</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>サポート区分</td><td>メインストリーム 5 年＋延長 5 年（＋ESU）</td><td>Premier 5 年＋Extended 3 年＋Sustaining（無期限だが新規パッチなし）。LTS のみ Extended あり</td></tr>
+<tr><td>パッチ提供</td><td>累積更新（CU）を随時。サービスパックは 2017 以降廃止</td><td><b>四半期ごとの Release Update（RU）</b>が基本。緊急は MRP（月次推奨パッチ）。適用は <code>datapatch</code></td></tr>
+<tr><td>版の上げ方</td><td>インプレースアップグレードまたは新規インストール＋移行</td><td>26ai では <b>AutoUpgrade（または Replay Upgrade）のみ</b>。DBUA・手動アップグレードは廃止</td></tr>
+</tbody>
+</table>
+
+<h2 id="c3">3. エディションとライセンスの考え方</h2>
+
+<h3>3.1 エディション</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">エディション</th><th>位置づけと主な制限</th></tr></thead>
+<tbody>
+<tr><td>Enterprise Edition（EE）</td><td>全機能の土台。RAC・パーティショニング・In-Memory・Advanced Security 等は<b>別売オプション</b>。Data Guard（REDO 適用）は EE に含まれるが、スタンバイを読み取り用途に使う Active Data Guard は有償</td></tr>
+<tr><td>Standard Edition 2（SE2）</td><td><b>2 ソケットまでのサーバ</b>に限定、かつ<b>DB が使用する CPU スレッドは 16 まで</b>（製品側で上限が効く）。19c 以降 <b>RAC 非サポート</b>。パーティショニング／In-Memory／Data Guard／Diagnostics・Tuning Pack は利用不可</td></tr>
+<tr><td>Oracle AI Database Free</td><td>無償。<b>2 コア／2GB RAM／ユーザーデータ 12GB</b>、1 論理環境に 1 インストールのみ。学習・PoC 用途。超過時は <code>ORA-12954</code>／<code>ORA-00442</code></td></tr>
+<tr><td>クラウド提供形態</td><td>Base Database Service（IaaS 上の DB）、Exadata Database Service、Autonomous AI Database（自律型）、Cloud@Customer。オプションの同梱範囲がサービスごとに異なる</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 課金の単位</h3>
+<p>Oracle の主要メトリックは 2 つです。</p>
+<ul>
+<li><b>Processor ライセンス</b>：サーバ上のコア数にコアファクターを掛けて必要数を算出（x86 は 0.5、つまり 2 コアで 1 ライセンス）。ユーザー数は無制限。</li>
+<li><b>Named User Plus（NUP）ライセンス</b>：利用者・機器単位。EE は<b>プロセッサあたり最低 25 NUP</b>、SE2 は<b>サーバあたり最低 10 NUP</b>という下限があります。</li>
+</ul>
+<p>公開されている米国価格表（2026-08-03 版）では、EE が Processor 47,500 USD／NUP 950 USD、SE2 が Processor 17,500 USD／NUP 350 USD です <span class="tag dt">参考</span>。日本円価格は Oracle 日本の価格表 PDF を参照してください（本調査環境からは取得できなかったため本書では未掲載）。</p>
+<table class="tbl cmp">
+<thead><tr><th style="width:170px">観点</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>課金単位</td><td>コアライセンス（4 コア単位、物理コア数で計算）または Server+CAL</td><td>Processor（コア×コアファクター）または Named User Plus（最低数あり）</td></tr>
+<tr><td>機能の束ね方</td><td>エディションに機能が同梱（Enterprise ならほぼ全部入り）</td><td><b>EE ＋ 個別オプション</b>。オプションはインストール済みで使えてしまうため、<b>使用実績が課金対象になる</b></td></tr>
+<tr><td>仮想化</td><td>物理コア課金／SA 付きなら仮想コア課金など規定が明文化</td><td>ソフトパーティショニング（VMware 等の vCPU 制限）は<b>原則として認められない</b>という Oracle のポリシーがあり、ホスト全体・クラスタ全体の課金になり得る</td></tr>
+<tr><td>監査リスク</td><td>比較的低い</td><td><b>高い。</b><code>DBA_FEATURE_USAGE_STATISTICS</code> に機能使用履歴が残り、意図しないオプション使用（例：パーティション表を 1 つ作った、AWR レポートを 1 回取った）が指摘対象になる</td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>実務上もっとも危険な操作。</b>EE で Diagnostics Pack を買っていないのに AWR レポートや ASH、Enterprise Manager の性能画面を使うと、それだけでライセンス違反になり得ます。SQL Server の「とりあえず標準レポートを開く」感覚が通用しない領域です。</p></div>
+
+<h2 id="c4">4. 用語対応表 — ここを間違えるとすべてずれる</h2>
+<p class="lead">Oracle と SQL Server は同じ単語を違う意味で使います。この章の表だけは暗記してください。</p>
+
+<h3>4.1 構造の用語</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:180px">概念</th><th class="w-ora">SQL Server の用語</th><th>Oracle の用語と意味</th></tr></thead>
+<tbody>
+<tr><td>サーバ上の実行実体</td><td>インスタンス（1 台に複数インスタンス可）</td><td><b>インスタンス</b>＝SGA（共有メモリ）＋バックグラウンドプロセス群。1 インスタンスは 1 データベースのみ扱う</td></tr>
+<tr><td>データベース</td><td>ユーザー DB。1 インスタンスに多数作る</td><td><b>データベース＝データファイル一式そのもの</b>。1 インスタンスに 1 つ。SQL Server で DB を複数作るのに相当するのは <b>PDB（プラガブルデータベース）</b></td></tr>
+<tr><td>DB のコンテナ</td><td>（該当なし）</td><td><b>CDB（コンテナデータベース）</b>。CDB$ROOT ＋ PDB$SEED ＋ 複数 PDB で構成。21c 以降 CDB が唯一の形態</td></tr>
+<tr><td>オブジェクトの入れ物</td><td>スキーマ（ユーザーと分離）</td><td><b>スキーマ＝ユーザー</b>。ユーザーを作ると同名スキーマができる。別概念ではない</td></tr>
+<tr><td>物理ファイルの束</td><td>ファイルグループ</td><td><b>表領域（tablespace）</b>。1 表領域に複数データファイル（26ai の新規 DB は BIGFILE＝1 ファイルが既定）</td></tr>
+<tr><td>I/O の最小単位</td><td>ページ（8KB 固定）</td><td><b>データブロック</b>（既定 8KB、2KB〜32KB で DB 作成時に決定、後から変更不可）</td></tr>
+<tr><td>領域のまとまり</td><td>エクステント（8 ページ＝64KB 固定）</td><td><b>エクステント</b>（可変。ローカル管理表領域の自動割当が既定）</td></tr>
+<tr><td>オブジェクトの実体</td><td>（該当概念なし）</td><td><b>セグメント</b>（表セグメント、索引セグメント、LOB セグメントなど）</td></tr>
+<tr><td>一時領域</td><td>tempdb（インスタンス共有の DB）</td><td><b>一時表領域（TEMP）</b>＋<b>UNDO 表領域</b>に役割が分かれる。tempdb 相当の単一 DB は存在しない</td></tr>
+<tr><td>トランザクションログ</td><td>トランザクションログ（.ldf、1 DB に 1 系統）</td><td><b>REDO ログ</b>（グループとメンバーで多重化、循環使用）＋<b>アーカイブ REDO ログ</b>（ログバックアップ相当）</td></tr>
+<tr><td>行バージョン</td><td>バージョンストア（tempdb 内、RCSI／SI 有効時のみ）</td><td><b>UNDO 表領域</b>（常時。ロールバックと読み取り一貫性の両方に使用）</td></tr>
+<tr><td>メタデータ</td><td>システムビュー（sys.*）／DMV（sys.dm_*）</td><td><b>データディクショナリビュー</b>（<code>DBA_*／ALL_*／USER_*</code>）＋<b>動的パフォーマンスビュー</b>（<code>V$*</code>、RAC は <code>GV$*</code>）</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 運用の用語</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:180px">やりたいこと</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>GUI 管理ツール</td><td>SSMS</td><td>SQL Developer（無償）／Database Actions（Web）／Enterprise Manager Cloud Control（別製品）。<b>EM Express は 26ai で廃止</b></td></tr>
+<tr><td>CLI</td><td>sqlcmd</td><td>SQL*Plus（<code>sqlplus</code>）／<b>SQLcl</b>（推奨。Java 製で補完・スクリプト機能が充実）</td></tr>
+<tr><td>バックアップ</td><td><code>BACKUP DATABASE</code>／.bak</td><td><b>RMAN</b>（<code>rman target /</code>）。バックアップセットまたはイメージコピー</td></tr>
+<tr><td>論理エクスポート</td><td>bcp／BACPAC／生成スクリプト</td><td><b>Data Pump</b>（<code>expdp</code>／<code>impdp</code>）。旧 <code>exp</code> は 26ai で廃止</td></tr>
+<tr><td>ジョブ</td><td>SQL Server Agent</td><td><b>DBMS_SCHEDULER</b>（旧 DBMS_JOB は非推奨）。OS 側のジョブ実行も可能</td></tr>
+<tr><td>リンクサーバ</td><td>リンクサーバ</td><td><b>データベースリンク</b>（<code>CREATE DATABASE LINK</code>、<code>SELECT ... FROM t@dblink</code>）</td></tr>
+<tr><td>トレース</td><td>プロファイラ／拡張イベント</td><td>SQL トレース（イベント 10046）／<b>AWR・ASH・ADDM</b>（Diagnostics Pack が必要）</td></tr>
+<tr><td>クエリストア</td><td>クエリストア</td><td><b>SQL Plan Management（SPM）</b>＋AWR のプラン履歴。思想は近いがライセンス区分が異なる</td></tr>
+<tr><td>整合性チェック</td><td><code>DBCC CHECKDB</code></td><td><code>RMAN VALIDATE</code>／<code>DBVERIFY</code>／<code>ANALYZE ... VALIDATE STRUCTURE</code>。CHECKDB に相当する 1 コマンド総点検はない</td></tr>
+<tr><td>照合順序</td><td>コレーション（DB／列単位）</td><td><b>キャラクタセット</b>（DB 単位、既定 AL32UTF8）＋<b>NLS パラメータ</b>（言語・ソート順・日付書式をセッション単位で変更）</td></tr>
+<tr><td>Windows 認証</td><td>統合認証</td><td>OS 認証／Kerberos／Microsoft Entra ID 連携／証明書。既定はパスワード認証</td></tr>
+<tr><td>既定ポート</td><td>TCP 1433</td><td><b>TCP 1521</b>（リスナー）。サービス名で接続先 DB／PDB を指定</td></tr>
+</tbody>
+</table>
+
+<h2 id="c5">5. インスタンスとデータベース、CDB と PDB</h2>
+
+<h3>5.1 1 インスタンス＝1 データベース</h3>
+<p>SQL Server では 1 インスタンスの中に <code>master</code>／<code>msdb</code>／ユーザー DB を何十個も作ります。Oracle では <b>1 インスタンスが扱うデータベースは 1 つだけ</b>です。では複数の業務システムを 1 台に同居させるにはどうするか。その答えが<b>マルチテナント（CDB／PDB）</b>です。</p>
+<div class="fig">［SQL Server］                          ［Oracle 26ai］
+ インスタンス MSSQLSERVER                インスタンス（SGA＋プロセス群）
+ ├ master / model / msdb / tempdb        └ CDB（＝データベース。制御ファイル・REDO・UNDO は CDB 共有）
+ ├ DB: 販売管理                             ├ CDB$ROOT   … システム共通のメタデータ
+ ├ DB: 会計                                 ├ PDB$SEED   … PDB 作成用テンプレート（変更不可）
+ └ DB: 人事                                 ├ PDB: 販売管理  … SQL Server の DB に相当
+                                            ├ PDB: 会計
+                                            └ PDB: 人事</div>
+<p>PDB は「抜き差しできるデータベース」です。<code>UNPLUG</code> して別の CDB に <code>PLUG</code> できるため、SQL Server のデタッチ／アタッチに近い操作が、より上位のバージョン移行手段として設計されています（下位版 CDB から抜いて上位版 CDB に挿す＝アップグレード）。</p>
+
+<h3>5.2 共有されるもの・分離されるもの</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">要素</th><th>CDB 共有 / PDB 固有</th></tr></thead>
+<tbody>
+<tr><td>インスタンス（SGA・プロセス）</td><td>共有。PDB ごとにプロセスは立たない</td></tr>
+<tr><td>制御ファイル・REDO ログ・アーカイブログ</td><td>CDB 共有（PDB 個別の REDO は存在しない）</td></tr>
+<tr><td>UNDO 表領域</td><td>既定は CDB 共有。ローカル UNDO 構成では PDB ごとに持てる</td></tr>
+<tr><td>データファイル・表領域・スキーマ・データ</td><td>PDB 固有</td></tr>
+<tr><td>ユーザー</td><td><b>共通ユーザー</b>（CDB 全体。名前は <code>C##</code> 接頭辞）と<b>ローカルユーザー</b>（その PDB のみ）に分かれる</td></tr>
+<tr><td>キャラクタセット</td><td>CDB で決まる（推奨 AL32UTF8）</td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>落とし穴。</b>PDB をまたいだクエリは、SQL Server の <code>SELECT * FROM 他DB.dbo.表</code> のようには書けません。<b>データベースリンクが必要</b>です（例外として CDB$ROOT から <code>CONTAINERS()</code> 句で横断参照が可能）。同居させる設計では、業務間の相互参照をどう実装するかを最初に決めてください。</p></div>
+
+<h3>5.3 PDB の数の上限</h3>
+<p><code>MAX_PDBS</code> の既定値はエディションによって <b>5／254／4098</b>（Free／EE／エンジニアドシステム）です。ライセンス上の上限は Multitenant オプションの有無で決まり、オプションなしでは <b>3 PDB まで</b>、EE＋Multitenant で 252、Exadata では 4096 とされています <span class="tag dt">参考</span>。<b>オプションを買わなくても 3 個までは使える</b>という点は、SQL Server から来ると設計上の重要な自由度になります。</p>
+
+<h3>5.4 起動と停止</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:170px">操作</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>起動</td><td>サービス開始（単一状態）</td><td><code>STARTUP</code> は 3 段階：<b>NOMOUNT</b>（SGA 確保）→<b>MOUNT</b>（制御ファイル読込）→<b>OPEN</b>（データファイル・REDO を開く）。リストアや制御ファイル操作は MOUNT で行う</td></tr>
+<tr><td>停止</td><td>サービス停止</td><td><code>SHUTDOWN NORMAL／TRANSACTIONAL／IMMEDIATE／ABORT</code> の 4 種。<b>ABORT はチェックポイントを取らず、次回起動時にインスタンスリカバリが走る</b></td></tr>
+<tr><td>PDB の開閉</td><td>DB の ONLINE／OFFLINE</td><td><code>ALTER PLUGGABLE DATABASE pdb1 OPEN／CLOSE</code>。<b>CDB 再起動時に PDB を自動で開くには保存状態（SAVE STATE）の設定が必要</b></td></tr>
+</tbody>
+</table>
+
+<h2 id="c6">6. メモリ構造（SGA と PGA）</h2>
+<p class="lead">SQL Server のメモリは「バッファプール＋プランキャッシュ＋ワークスペースメモリ」を <code>max server memory</code> でまとめて制御します。Oracle は <b>SGA（共有）</b>と <b>PGA（プロセス専用）</b>を明確に分けて管理します。</p>
+
+<h3>6.1 SGA（System Global Area）</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">コンポーネント</th><th>役割</th><th style="width:220px">SQL Server で言えば</th></tr></thead>
+<tbody>
+<tr><td>データベースバッファキャッシュ</td><td>データブロックのキャッシュ。DEFAULT／KEEP／RECYCLE のプールに分割可能</td><td>バッファプール</td></tr>
+<tr><td>共有プール（ライブラリキャッシュ、ディクショナリキャッシュ、結果キャッシュ）</td><td>解析済み SQL と実行計画、ディクショナリ情報、結果キャッシュを保持</td><td>プランキャッシュ＋メタデータキャッシュ</td></tr>
+<tr><td>REDO ログバッファ</td><td>REDO レコードを一時的に保持し LGWR が書き出す</td><td>ログバッファ</td></tr>
+<tr><td>ラージプール</td><td>RMAN の I/O バッファ、共有サーバの UGA、パラレル実行のメッセージ領域</td><td>（相当なし）</td></tr>
+<tr><td>Java プール／Streams プール</td><td>Java VM、Advanced Queuing 等が使用</td><td>（相当なし）</td></tr>
+<tr><td>In-Memory 領域</td><td>列指向の In-Memory Column Store（有償オプション。Base Level は 16GB まで）</td><td>列ストア索引（ただし Oracle はメモリ常駐・非永続）</td></tr>
+<tr><td>ベクトルプール</td><td>HNSW ベクトル索引と IVF セントロイドを保持（<code>VECTOR_MEMORY_SIZE</code>）</td><td>（相当なし、26ai の新要素）</td></tr>
+<tr><td>Memoptimize プール</td><td>高速読み取り／高速取り込み（Fast Ingest）用</td><td>（相当なし）</td></tr>
+</tbody>
+</table>
+
+<h3>6.2 PGA（Program Global Area）</h3>
+<p>PGA はサーバプロセスごとの専用メモリで、ソート・ハッシュ結合・ビットマップ操作などの<b>作業領域（SQL Work Area）</b>とセッション情報（UGA）が置かれます。<code>PGA_AGGREGATE_TARGET</code> が目標値、<code>PGA_AGGREGATE_LIMIT</code> がハードリミットで、<b>上限を超えると Oracle はメモリを多く使っているセッションのコールを中断し、それでも収まらなければセッションを終了します</b>。SQL Server のワークスペースメモリが「待たされる」だけなのと対照的に、Oracle は<b>殺しに来る</b>点を覚えておいてください。</p>
+
+<h3>6.3 メモリ管理モードの選択</h3>
+<table class="tbl">
+<thead><tr><th style="width:250px">モード</th><th>設定</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td>統合メモリ管理（26ai／23.4 以降）</td><td><code>MEMORY_SIZE</code>（1536MB〜）</td><td>SGA と PGA を Oracle が一体で配分。設定すると <code>SGA_TARGET</code>／<code>PGA_AGGREGATE_LIMIT</code> は無視される</td></tr>
+<tr><td>自動メモリ管理（AMM）</td><td><code>MEMORY_TARGET</code>（152MB〜）</td><td><b>Linux では明示設定を Oracle が非推奨としている</b>（HugePages が使えず起動失敗の恐れ）</td></tr>
+<tr><td>自動共有メモリ管理（ASMM）＋自動 PGA</td><td><code>SGA_TARGET</code>＋<code>PGA_AGGREGATE_TARGET</code></td><td><b>オンプレ実運用の標準的な構成。</b>個別プールは下限値としてのみ指定</td></tr>
+<tr><td>手動</td><td><code>DB_CACHE_SIZE</code> ほか個別指定</td><td>特殊要件のみ</td></tr>
+</tbody>
+</table>
+<div class="note"><p><b>SQL Server との違い。</b>SQL Server は <code>max server memory</code> ひとつで足りますが、Oracle は「SGA は共有メモリセグメントとして起動時に確保」「PGA はプロセス数×作業領域で伸縮」という二系統です。物理メモリ設計では <b>SGA＋（同時接続数×PGA）＋OS</b> の三点で見積もります。Linux では HugePages（<code>USE_LARGE_PAGES</code>）の設定が事実上必須です。</p></div>
+
+<h2 id="c7">7. プロセス構造 — Oracle はプロセスの集まり</h2>
+<p>SQL Server は 1 つの <code>sqlservr.exe</code> プロセスが内部でスレッドを管理します。Oracle（UNIX／Linux）は<b>役割ごとに独立した OS プロセス</b>が多数動きます。<code>ps -ef | grep ora_</code> で一覧できるのが Oracle の日常です。</p>
+<table class="tbl">
+<thead><tr><th style="width:150px">プロセス</th><th>役割</th><th style="width:230px">SQL Server で言えば</th></tr></thead>
+<tbody>
+<tr><td>DBW（DBWn）</td><td>バッファキャッシュのダーティブロックをデータファイルへ書き出す</td><td>Lazy Writer／チェックポイントの書き出し</td></tr>
+<tr><td>LGWR</td><td>REDO ログバッファを REDO ログファイルへ書く。コミット時に同期書き込み</td><td>ログライター</td></tr>
+<tr><td>CKPT</td><td>チェックポイント情報を制御ファイル・データファイルヘッダへ記録（自身はデータを書かない）</td><td>チェックポイントプロセス</td></tr>
+<tr><td>SMON</td><td>インスタンスリカバリ、一時セグメントの回収、空き領域の統合</td><td>リカバリ処理／ゴーストクリーンアップ</td></tr>
+<tr><td>PMON／CLMN／PMAN</td><td>異常終了したプロセス・セッションの後始末、バックグラウンドプロセスの監視・再起動</td><td>（内部スレッド管理に相当）</td></tr>
+<tr><td>LREG</td><td>インスタンス情報をリスナーへ登録</td><td>SQL Browser に近い役割</td></tr>
+<tr><td>ARCn</td><td>満杯になった REDO ログをアーカイブ先へコピー（ARCHIVELOG モード時）</td><td>ログバックアップ（ただし Oracle は自動・常時）</td></tr>
+<tr><td>MMON／MMNL</td><td>AWR スナップショット取得、ASH バッファのディスク書き出し</td><td>（クエリストア／DMV 収集に近い）</td></tr>
+<tr><td>CJQ0／Jnnn</td><td>スケジューラジョブの実行</td><td>SQL Server Agent</td></tr>
+<tr><td>Pnnn</td><td>パラレル実行サーバ</td><td>並列クエリワーカースレッド</td></tr>
+<tr><td>NMON</td><td><b>26ai の新規プロセス。</b>ネットワーク監視（ヘルススコア 0〜100 を算出）</td><td>（相当なし）</td></tr>
+</tbody>
+</table>
+<h3>7.1 接続形態</h3>
+<ul>
+<li><b>専用サーバ（Dedicated Server）</b>：接続ごとに 1 サーバプロセス。既定かつ一般的。接続数が増えるとプロセス数とメモリが線形に増える。</li>
+<li><b>共有サーバ（Shared Server）</b>：ディスパッチャ経由で少数のサーバプロセスを共有。</li>
+<li><b>DRCP（Database Resident Connection Pooling）</b>：DB 側のプール。26ai では名前付きプールを複数持てる。Web／マイクロサービスのように接続が大量に開閉する用途に有効。</li>
+</ul>
+<div class="warn"><p><b>落とし穴。</b>SQL Server の「接続数 5,000 でも平気」という感覚で Oracle に専用サーバのまま大量接続すると、<b>プロセス数＝メモリ消費</b>になり簡単に枯渇します。<code>PROCESSES</code>／<code>SESSIONS</code> の上限設計と、アプリ側の接続プーリング（または DRCP）が前提です。</p></div>
+
+<h2 id="c8">8. 記憶域 — 表領域・データファイル・ブロック</h2>
+
+<h3>8.1 階層</h3>
+<div class="fig">表領域(tablespace)                ← SQL Server のファイルグループ
+ └ データファイル(datafile)        ← .mdf/.ndf
+     └ エクステント(extent)        ← 可変サイズ（SQL Server は 64KB 固定）
+         └ データブロック(block)   ← 既定 8KB（SQL Server のページ 8KB 固定）
+
+セグメント(segment)＝1 オブジェクト（表・索引・LOB など）が使うエクステントの集合</div>
+
+<h3>8.2 既定で作られる表領域</h3>
+<table class="tbl">
+<thead><tr><th style="width:170px">表領域</th><th>用途</th><th style="width:230px">SQL Server で言えば</th></tr></thead>
+<tbody>
+<tr><td>SYSTEM</td><td>データディクショナリ</td><td>master ＋ 各 DB のシステムテーブル</td></tr>
+<tr><td>SYSAUX</td><td>AWR、統合監査証跡、Text 索引など補助機能</td><td>msdb に近い</td></tr>
+<tr><td>UNDO</td><td>UNDO データ（ロールバック＋読み取り一貫性）</td><td>tempdb のバージョンストア＋ログの undo 部分</td></tr>
+<tr><td>TEMP</td><td>ソート・ハッシュ・一時表</td><td>tempdb のユーザーオブジェクト・作業領域</td></tr>
+<tr><td>USERS</td><td>ユーザーデータの既定置き場</td><td>PRIMARY ファイルグループ</td></tr>
+</tbody>
+</table>
+<p>26ai の新規データベースでは <b>SYSTEM／SYSAUX／USERS が BIGFILE（1 表領域＝1 巨大ファイル）</b>で作成されます。BIGFILE は 8KB ブロックなら最大 32TB、32KB ブロックなら 128TB です。</p>
+
+<h3>8.3 設計上の違い</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:170px">観点</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>ページ／ブロックサイズ</td><td>8KB 固定</td><td>既定 8KB、DB 作成時に 2K〜32K を選択。<b>作成後は変更不可</b>（表領域単位で別サイズを併用は可能）</td></tr>
+<tr><td>行サイズ</td><td>8,060 バイト（行外格納あり）</td><td>ブロックに収まらなければ<b>行連鎖（chaining）</b>。更新で膨らめば<b>行移行（migration）</b>が発生し、<code>PCTFREE</code> で予防する</td></tr>
+<tr><td>空き領域管理</td><td>PFS／GAM／SGAM ページ</td><td><b>ASSM（自動セグメント領域管理）</b>のビットマップが既定。<code>PCTUSED</code> は ASSM では無視される</td></tr>
+<tr><td>縮小</td><td><code>DBCC SHRINKFILE</code></td><td><code>ALTER TABLE ... SHRINK SPACE</code>／表領域縮小。<b>HWM（ハイウォーターマーク）は基本的に下がらない</b>ため、全表走査コストが残る点に注意</td></tr>
+<tr><td>ストレージ抽象化</td><td>OS ファイル／記憶域プール</td><td><b>Oracle ASM</b>（ボリュームマネージャ兼ファイルシステム）が RAC・Exadata の標準。ディスクグループにディスクを追加すると自動リバランス</td></tr>
+</tbody>
+</table>
+
+<h2 id="c9">9. トランザクションと読み取り一貫性 — なぜ NOLOCK が要らないのか</h2>
+<p class="lead">ここが Oracle と SQL Server の最大の設計思想の違いです。SQL Server 2012 世代の現場では <code>WITH (NOLOCK)</code> が常套句でしたが、Oracle では<b>そもそも読み取りがロックを取らない</b>ため、この発想が不要です。</p>
+
+<h3>9.1 多版読み取り一貫性（MVCC）</h3>
+<p>更新が発生すると、Oracle は変更前イメージを <b>UNDO 表領域</b>に書きます。別セッションの問い合わせは、SCN（システム変更番号＝論理時刻）に基づいて「その問い合わせが始まった時点のデータ」を UNDO から再構成して読みます。結果として次の 4 原則が成り立ちます。</p>
+<div class="fig">  1. 読み取りは書き込みをブロックしない
+  2. 書き込みは読み取りをブロックしない
+  3. 書き込みは同じ行への書き込みのみブロックする
+  4. ダーティリード（未コミットデータの読み取り）は原理的に発生しない</div>
+
+<h3>9.2 分離レベルの対応</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:230px">ANSI 分離レベル</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>READ UNCOMMITTED</td><td>あり（NOLOCK 相当）</td><td><b>なし</b>（必要ない）</td></tr>
+<tr><td>READ COMMITTED</td><td><b>既定。</b>既定では共有ロックを使用。<code>READ_COMMITTED_SNAPSHOT</code> を ON にすると行バージョンで非ブロッキング化</td><td><b>既定。</b>常に UNDO によるスナップショット読み（文単位の一貫性）</td></tr>
+<tr><td>REPEATABLE READ</td><td>あり（共有ロック保持）</td><td><b>なし</b>（SERIALIZABLE が上位互換として機能）</td></tr>
+<tr><td>SNAPSHOT</td><td>あり（tempdb のバージョンストア。要 <code>ALLOW_SNAPSHOT_ISOLATION</code>）</td><td>Oracle の SERIALIZABLE がほぼ同等（トランザクション単位の一貫性）</td></tr>
+<tr><td>SERIALIZABLE</td><td>あり（範囲ロック。同時実行性は大きく低下）</td><td>あり。<b>ロックではなく楽観的</b>で、競合時は <code>ORA-08177</code>（can't serialize access）でアプリ側が再試行</td></tr>
+<tr><td>READ ONLY</td><td>なし</td><td>あり（<code>SET TRANSACTION READ ONLY</code>）。長時間レポートの一貫性確保に使う</td></tr>
+</tbody>
+</table>
+
+<h3>9.3 ロックの性質</h3>
+<ul>
+<li>行ロック（TX）はデータブロックのヘッダ（ITL）に記録され、<b>専用のロックマネージャを持たないためロック数の上限が実質ない</b>。</li>
+<li><b>ロックエスカレーションが存在しない。</b>SQL Server で 5,000 行を超えると行ロックが表ロックに昇格して周囲を止める、という事故は Oracle では起きません。</li>
+<li>デッドロックは自動検出され、<code>ORA-00060</code> で片方の<b>文</b>がロールバックされます（SQL Server はトランザクション全体がキル）。</li>
+<li><b>外部キー列に索引がないと、親表のキー更新・削除時に子表へ表ロックがかかります。</b>Oracle 設計での定番の落とし穴で、外部キー列には索引を作るのが定石です。</li>
+</ul>
+
+<h3>9.4 ORA-01555（snapshot too old）</h3>
+<p>長時間の問い合わせが、すでに上書きされた UNDO を要求すると <code>ORA-01555</code> になります。SQL Server の「バージョンストアが tempdb を食い潰す」問題と原因は似ていますが、<b>Oracle はエラーで落とす</b>のが既定の振る舞いです。対策は <code>UNDO_RETENTION</code>（既定 900 秒）の調整、UNDO 表領域の十分なサイズ、<code>RETENTION GUARANTEE</code> の設定です。</p>
+
+<h3>9.5 26ai の同時実行機能</h3>
+<ul>
+<li><b>Lock-Free Reservation</b>：在庫数や残高のような「加算・減算だけの列」を、行ロックを取らずに予約する仕組み。ホットな行への集中を緩和します。</li>
+<li><b>Priority Transactions</b>：<code>TXN_PRIORITY</code> で HIGH／MEDIUM／LOW を設定し、低優先度のトランザクションが高優先度をブロックした場合に<b>低優先度側を自動ロールバック</b>（<code>PRIORITY_TXNS_MODE=ROLLBACK</code>）。まず <code>TRACK</code> モードで影響を観測してから有効化するのが定石です。</li>
+</ul>
+
+<h2 id="c10">10. ユーザー・スキーマ・権限</h2>
+<h3>10.1 ユーザー＝スキーマ</h3>
+<p>SQL Server は「ログイン（インスタンス）→ ユーザー（DB）→ スキーマ（名前空間）」の 3 層ですが、Oracle は <b>ユーザーを作ると同名のスキーマができる</b> 1 対 1 の関係です。アプリ用にスキーマを分けたい場合は「ユーザーを分ける」ことになります。</p>
+<div class="fig">［SQL Server］ ログイン appuser ──→ DB 内ユーザー appuser ──→ 既定スキーマ dbo
+［Oracle］    ユーザー APPUSER ＝ スキーマ APPUSER（オブジェクトの所有者そのもの）
+              接続専用ユーザーを別に作り、APPUSER のオブジェクトへ権限付与するのが定石</div>
+
+<h3>10.2 権限の考え方</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:190px">観点</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>権限の種類</td><td>サーバロール／DB ロール／オブジェクト権限</td><td><b>システム権限</b>（CREATE SESSION、CREATE TABLE など）と<b>オブジェクト権限</b>（SELECT ON t など）。<b>26ai ではスキーマ単位の権限</b>（<code>GRANT SELECT ANY TABLE ON SCHEMA hr TO app</code>）も追加</td></tr>
+<tr><td>管理者</td><td>sa／sysadmin ロール</td><td><b>SYS</b>（データディクショナリ所有者、<code>AS SYSDBA</code> で接続）と <b>SYSTEM</b>。加えて SYSBACKUP・SYSDG・SYSKM など職務分掌用の管理権限</td></tr>
+<tr><td>既定ロール</td><td>db_owner、db_datareader ほか</td><td><code>CONNECT</code>／<code>RESOURCE</code>／<code>DBA</code>。26ai では開発者向けの <code>DB_DEVELOPER_ROLE</code> が追加</td></tr>
+<tr><td>パスワードポリシー</td><td>Windows ポリシー連動</td><td><b>プロファイル</b>で制御（DEFAULT は失敗 10 回でロック、有効期限 180 日、猶予 7 日、ロック 1 日）。26ai の最大長は 1024 バイト</td></tr>
+<tr><td>行レベル制御</td><td>行レベルセキュリティ（2016〜）</td><td><b>VPD（Virtual Private Database）</b>：述語を自動付加。Label Security（有償）もあり</td></tr>
+<tr><td>マスキング</td><td>動的データマスク（2016〜）</td><td><b>Data Redaction</b>（Advanced Security の一部）</td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>落とし穴。</b>Oracle の <code>RESOURCE</code> ロールには表作成権限はあっても<b>接続権限（CREATE SESSION）は含まれません</b>。また、表領域への <code>QUOTA</code> を与えないと <code>ORA-01950</code>（表領域に権限がありません）で INSERT が失敗します。SQL Server の「db_owner を付ければ動く」感覚は通用しません。</p></div>
+
+<h2 id="c11">11. SQL と PL/SQL — T-SQL との違い</h2>
+
+<h3>11.1 つまずきやすい構文の差</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:210px">やりたいこと</th><th class="w-ora">T-SQL</th><th>Oracle SQL</th></tr></thead>
+<tbody>
+<tr><td>先頭 N 件</td><td><code>SELECT TOP 10 * FROM t</code></td><td><code>SELECT * FROM t FETCH FIRST 10 ROWS ONLY</code>（12c 以降）／旧来は <code>ROWNUM &lt;= 10</code></td></tr>
+<tr><td>定数だけの SELECT</td><td><code>SELECT 1+1</code></td><td><code>SELECT 1+1 FROM DUAL</code>。<b>26ai では FROM 句の省略も可能に</b></td></tr>
+<tr><td>文字列連結</td><td><code>'A' + 'B'</code></td><td><code>'A' || 'B'</code>（<code>CONCAT</code> は 2 引数）</td></tr>
+<tr><td>現在時刻</td><td><code>GETDATE()</code></td><td><code>SYSDATE</code>／<code>SYSTIMESTAMP</code>。<b>26ai では PDB のタイムゾーンに従わせる設定が可能</b></td></tr>
+<tr><td>NULL 置換</td><td><code>ISNULL(a,b)</code></td><td><code>NVL(a,b)</code>／<code>COALESCE(a,b)</code></td></tr>
+<tr><td>連番</td><td><code>IDENTITY</code>／<code>SEQUENCE</code></td><td><b>シーケンス</b>（<code>seq.NEXTVAL</code>）が伝統。12c 以降は <code>GENERATED AS IDENTITY</code> も可</td></tr>
+<tr><td>一時表</td><td><code>#temp</code>（セッション単位、tempdb に作成）</td><td><b>グローバル一時表（GTT）</b>：定義は永続、データのみセッション／トランザクション単位。26ai には<b>プライベート一時表</b>（<code>ORA$PTT_</code>）もある</td></tr>
+<tr><td>分岐・ループ</td><td>T-SQL に直接記述</td><td><b>SQL と PL/SQL は別言語。</b>手続き処理は <code>BEGIN ... END;</code> の PL/SQL ブロック内</td></tr>
+<tr><td>エラー処理</td><td><code>TRY...CATCH</code></td><td><code>EXCEPTION WHEN ... THEN</code></td></tr>
+<tr><td>実行計画</td><td><code>SET SHOWPLAN_ALL</code>／GUI</td><td><code>EXPLAIN PLAN FOR ...;</code> ＋ <code>DBMS_XPLAN.DISPLAY</code>、実測は <code>DBMS_XPLAN.DISPLAY_CURSOR</code></td></tr>
+<tr><td>ヒント</td><td><code>OPTION (...)</code>／テーブルヒント</td><td>コメント形式 <code>/*+ INDEX(t idx) */</code></td></tr>
+</tbody>
+</table>
+
+<h3>11.2 挙動の差で事故になりやすい 4 点</h3>
+<ol>
+<li><b>空文字と NULL が同じ。</b>Oracle では <code>''</code> は NULL として扱われます。<code>WHERE col = ''</code> は常に偽。SQL Server から移行したアプリで最も多い不具合原因のひとつです。</li>
+<li><b>DDL が暗黙コミットする。</b><code>CREATE</code>／<code>ALTER</code>／<code>TRUNCATE</code> は直前のトランザクションを確定させます。SQL Server の「DDL もロールバックできる」前提のスクリプトは書き換えが必要です。</li>
+<li><b>暗黙のトランザクション開始。</b>Oracle は最初の DML で自動的にトランザクションが始まり、<b>明示的な <code>COMMIT</code> が必要</b>です（SQL*Plus の既定は自動コミットではありません）。SQL Server の既定（自動コミットモード）とは逆です。</li>
+<li><b>大文字・小文字と識別子。</b>Oracle は未引用の識別子を<b>すべて大文字</b>として扱います。<code>"lowerName"</code> のように二重引用符で作った小文字オブジェクトは、以後つねに引用符が必要です。識別子の最大長は 128 バイト（12.2 以降。それ以前は 30 バイト）。</li>
+</ol>
+
+<h3>11.3 データ型の対応</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:230px">SQL Server</th><th class="w-ora">Oracle の対応</th><th>注意</th></tr></thead>
+<tbody>
+<tr><td>varchar(n) / nvarchar(n)</td><td>VARCHAR2(n) / NVARCHAR2(n)</td><td>既定の上限は 4000 バイト。<code>MAX_STRING_SIZE=EXTENDED</code> で 32767（<b>不可逆</b>）</td></tr>
+<tr><td>varchar(max)</td><td>CLOB</td><td>最大 (4GB-1)×ブロックサイズ</td></tr>
+<tr><td>int / bigint / decimal</td><td>NUMBER(p,s)</td><td>Oracle の NUMBER は 10 進・精度 38 桁。<code>BINARY_FLOAT</code>／<code>BINARY_DOUBLE</code> は IEEE 浮動小数</td></tr>
+<tr><td>datetime2</td><td>TIMESTAMP</td><td>Oracle の <code>DATE</code> は<b>日付＋時刻（秒まで）</b>を含む。SQL Server の date とは別物</td></tr>
+<tr><td>bit</td><td>26ai の <b>BOOLEAN</b>（従来は NUMBER(1) や CHAR(1) で代用）</td><td>BOOLEAN は 23ai／26ai で SQL の型として追加</td></tr>
+<tr><td>uniqueidentifier</td><td>RAW(16)＋<code>SYS_GUID()</code></td><td>26ai は UUID 生成関数を追加</td></tr>
+<tr><td>varbinary(max)</td><td>BLOB</td><td>—</td></tr>
+<tr><td>JSON（2016〜 nvarchar 格納）</td><td><b>JSON 型</b>（ネイティブ、最大 32MB）</td><td>Duality View で表と JSON を双方向に扱える</td></tr>
+<tr><td>vector（2025〜）</td><td><b>VECTOR 型</b></td><td>最大 65,535 次元（BINARY は 65,528）</td></tr>
+</tbody>
+</table>
+
+<h2 id="c12">12. バックアップとリカバリ</h2>
+<p class="lead">SQL Server の「完全復旧モデル＋フルバックアップ＋ログバックアップ」に対応するのが、Oracle の「ARCHIVELOG モード＋RMAN バックアップ＋アーカイブログ」です。考え方は近く、道具立てが異なります。</p>
+
+<h3>12.1 対応関係</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:210px">項目</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>復旧モデル</td><td>単純／一括ログ／完全</td><td><b>NOARCHIVELOG</b>（単純に近い）／<b>ARCHIVELOG</b>（完全に近い）。本番はほぼ ARCHIVELOG</td></tr>
+<tr><td>フルバックアップ</td><td><code>BACKUP DATABASE</code></td><td><code>RMAN&gt; BACKUP DATABASE PLUS ARCHIVELOG;</code></td></tr>
+<tr><td>差分／増分</td><td>差分バックアップ</td><td><b>増分バックアップ</b>（レベル 0／1、累積・差分）。<b>ブロック変更トラッキング</b>で高速化</td></tr>
+<tr><td>ログバックアップ</td><td><code>BACKUP LOG</code>（手動スケジュール）</td><td>ARCn による<b>自動アーカイブ</b>＋RMAN でのアーカイブログバックアップ</td></tr>
+<tr><td>時点復旧</td><td><code>RESTORE ... STOPAT</code></td><td><code>RUN { SET UNTIL TIME ...; RESTORE DATABASE; RECOVER DATABASE; }</code></td></tr>
+<tr><td>破損ページ復旧</td><td>ページリストア</td><td><code>RECOVER BLOCK</code>（ブロックメディアリカバリ）</td></tr>
+<tr><td>バックアップ先の管理</td><td>ファイル／URL</td><td><b>高速リカバリ領域（FRA）</b>：<code>DB_RECOVERY_FILE_DEST</code>＋<code>_SIZE</code> で容量を管理し、古いファイルを自動削除</td></tr>
+<tr><td>論理復旧</td><td>（DB 単位のリストア）</td><td><b>フラッシュバック</b>：クエリ／表／削除（ごみ箱）／データベース／Time Travel。<b>これは SQL Server にない強力な差分</b></td></tr>
+<tr><td>整合性検証</td><td><code>DBCC CHECKDB</code></td><td><code>RMAN VALIDATE</code>、<code>BACKUP VALIDATE</code>、<code>DBVERIFY</code></td></tr>
+</tbody>
+</table>
+
+<h3>12.2 フラッシュバックの威力</h3>
+<ul>
+<li><b>Flashback Query</b>：<code>SELECT * FROM emp AS OF TIMESTAMP SYSTIMESTAMP - INTERVAL '10' MINUTE</code>。誤 UPDATE の調査が数秒で済みます。</li>
+<li><b>Flashback Table</b>：表単位で過去に戻す。<b>Flashback Drop</b>：ごみ箱（RECYCLEBIN）から <code>FLASHBACK TABLE ... TO BEFORE DROP</code>。</li>
+<li><b>Flashback Database</b>：DB 全体を過去の時点へ巻き戻す（フラッシュバックログが必要）。アップグレード切り戻しの定番。</li>
+<li><b>Flashback Time Travel</b>（旧 Flashback Data Archive）：指定表の履歴を長期保持。</li>
+</ul>
+
+<h3>12.3 26ai での変更点</h3>
+<div class="warn"><p><b>Data Recovery Advisor（DRA）が廃止されました。</b><code>LIST FAILURE</code>／<code>ADVISE FAILURE</code>／<code>REPAIR FAILURE</code> は使えず、代替機能はありません。障害診断は従来どおり <code>V$DATABASE_BLOCK_CORRUPTION</code>、アラートログ、RMAN の VALIDATE を組み合わせる運用に戻ります。<br>また <b>旧エクスポートユーティリティ <code>exp</code> も廃止</b>され、論理バックアップは Data Pump（<code>expdp</code>）に一本化されました。RMAN のバックアップ暗号化は既定が AES256 になりました。</p></div>
+
+<h2 id="c13">13. 高可用性と災害対策</h2>
+<table class="tbl cmp">
+<thead><tr><th style="width:190px">目的</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>サーバ障害対策（同一データ）</td><td>フェールオーバークラスターインスタンス（FCI）</td><td><b>Oracle RAC</b>（有償オプション）。<b>待機ではなく全ノードが同時にアクティブ</b>。Cache Fusion でバッファを共有</td></tr>
+<tr><td>軽量なクラスタ構成</td><td>—</td><td><b>RAC One Node</b>（1 ノード稼働＋オンライン移動）／<b>Standard Edition High Availability</b>（SE2 向けのフェールオーバー構成）</td></tr>
+<tr><td>レプリケーションによる DR</td><td>Always On 可用性グループ（同期／非同期）</td><td><b>Data Guard</b>（EE 標準）。物理スタンバイ（REDO 適用）／論理スタンバイ（SQL 適用）／スナップショットスタンバイ</td></tr>
+<tr><td>読み取り可能な副系</td><td>読み取り可能セカンダリ（Enterprise）</td><td><b>Active Data Guard</b>（有償）。適用しながらの読み取り、DML リダイレクト、自動ブロック修復</td></tr>
+<tr><td>保護モード</td><td>同期コミット／非同期コミット</td><td><b>最大保護／最大可用性／最大パフォーマンス</b>の 3 モード。最大保護は<b>スタンバイに書けないと主系を停止</b>する</td></tr>
+<tr><td>自動フェールオーバー</td><td>WSFC による自動フェールオーバー</td><td><b>Fast-Start Failover</b>（Data Guard Broker／DGMGRL または OEM で管理）</td></tr>
+<tr><td>異種・双方向レプリ</td><td>レプリケーション（トランザクション／マージ）</td><td><b>Oracle GoldenGate</b>（別製品）</td></tr>
+<tr><td>水平分散</td><td>—（シャーディングは自前実装）</td><td><b>Oracle Globally Distributed Database</b>（シャーディング）。26ai は Raft レプリケーションに対応</td></tr>
+<tr><td>読み取りキャッシュ層</td><td>—</td><td><b>True Cache</b>（26ai）：読み取り専用の一貫性あるインメモリキャッシュ DB</td></tr>
+</tbody>
+</table>
+<p>Data Guard の構成には最大 30 のスタンバイを含められます。SQL Server の可用性グループ（同期 3 レプリカ等の制限）と比べると、<b>災害対策用に多段・多拠点のスタンバイを組む設計が前提になっている</b>のが Oracle の特徴です。</p>
+
+<h2 id="c14">14. 監視とチューニングの入口</h2>
+<h3>14.1 見る場所の対応</h3>
+<table class="tbl cmp">
+<thead><tr><th style="width:190px">見たいもの</th><th class="w-ora">SQL Server</th><th>Oracle</th></tr></thead>
+<tbody>
+<tr><td>現在のセッション</td><td><code>sys.dm_exec_sessions</code>／<code>sp_who2</code></td><td><code>V$SESSION</code>（待機イベントは <code>V$SESSION.EVENT</code>）</td></tr>
+<tr><td>実行中の SQL</td><td><code>sys.dm_exec_requests</code>＋<code>dm_exec_sql_text</code></td><td><code>V$SQL</code>／<code>V$SQLAREA</code>／<code>V$SQL_MONITOR</code></td></tr>
+<tr><td>待ち事象</td><td><code>sys.dm_os_wait_stats</code></td><td><code>V$SYSTEM_EVENT</code>／<code>V$SESSION_WAIT</code>／<b>ASH</b></td></tr>
+<tr><td>過去の性能</td><td>クエリストア（2016〜）</td><td><b>AWR</b>（既定：1 時間ごとのスナップショット、8 日保持）＋<b>ADDM</b>（自動診断）</td></tr>
+<tr><td>ログ</td><td>SQL Server エラーログ</td><td><b>アラートログ</b>（ADR 配下）＋ attention log／DDL log／トレースファイル</td></tr>
+<tr><td>実行計画の固定</td><td>プランガイド／クエリストアの強制</td><td><b>SQL Plan Management（SPM）のベースライン</b>。26ai は Real-Time SPM を強化</td></tr>
+<tr><td>統計情報</td><td>自動更新（20%＋500 行など）</td><td><b>自動統計収集ジョブ</b>（メンテナンスウィンドウで実行）＋<code>DBMS_STATS</code></td></tr>
+</tbody>
+</table>
+<div class="warn"><p><b>ライセンス上の最重要注意。</b>AWR／ASH／ADDM／SQL Tuning Advisor は <b>Diagnostics Pack／Tuning Pack（いずれも有償・EE 限定）</b>です。SE2 では使用できず、EE でもパックを購入していなければ<b>触ってはいけません</b>。代替として <code>V$</code> ビューを直接見る、Statspack（旧機能）を使う、といった方法があります。</p></div>
+
+<h3>14.2 最初に覚える 5 つの操作</h3>
+<div class="fig">-- 1. 自分のセッションと接続先を確認
+SELECT sys_context('USERENV','CON_NAME') AS pdb, user FROM dual;
+
+-- 2. 実行計画を見る
+EXPLAIN PLAN FOR SELECT * FROM emp WHERE deptno = 10;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+
+-- 3. 実際に使われた計画を見る
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(format =&gt; 'ALLSTATS LAST'));
+
+-- 4. 統計情報を取り直す
+EXEC DBMS_STATS.GATHER_TABLE_STATS('HR','EMPLOYEES');
+
+-- 5. 表領域の空きを見る
+SELECT tablespace_name, ROUND(SUM(bytes)/1024/1024) free_mb
+  FROM dba_free_space GROUP BY tablespace_name;</div>
+
+<h2 id="c15">15. 学習環境の作り方（Free 版・接続・ツール）</h2>
+<h3>15.1 選択肢</h3>
+<table class="tbl">
+<thead><tr><th style="width:230px">方法</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td>Oracle AI Database Free（オンプレ）</td><td>無償。2 コア／2GB RAM／ユーザーデータ 12GB。RPM または コンテナイメージで導入。Linux（OL8／OL9 等）が対象</td></tr>
+<tr><td>コンテナ（podman／docker）</td><td>もっとも手早い。イメージを起動して 1521 をポートフォワードし、SQL Developer から接続</td></tr>
+<tr><td>Oracle Cloud の Always Free Autonomous Database</td><td>インストール不要。ただし自律型のため OS・パラメータ操作は学べない</td></tr>
+<tr><td>Windows 上の VM ＋ Linux</td><td>本番に近い構成（ASM・RAC の検証を含む）を学びたい場合</td></tr>
+</tbody>
+</table>
+
+<h3>15.2 接続文字列の考え方</h3>
+<p>SQL Server が <code>server\instance</code> で接続するのに対し、Oracle は<b>リスナーに対してサービス名を指定</b>します。Easy Connect 構文が簡単です。</p>
+<div class="fig">-- Easy Connect（tnsnames.ora 不要）
+sqlplus hr/password@//dbhost:1521/freepdb1
+
+-- tnsnames.ora を使う場合
+FREEPDB1 =
+  (DESCRIPTION =
+    (ADDRESS = (PROTOCOL = TCP)(HOST = dbhost)(PORT = 1521))
+    (CONNECT_DATA = (SERVER = DEDICATED)(SERVICE_NAME = freepdb1)))
+
+-- 管理接続（OS 認証）
+sqlplus / as sysdba</div>
+<p><code>SERVICE_NAME</code> に PDB 名を指定すると、その PDB に直結します。CDB$ROOT に入った後 <code>ALTER SESSION SET CONTAINER=freepdb1;</code> で移動することもできます。</p>
+
+<h3>15.3 ツール</h3>
+<ul>
+<li><b>SQL Developer</b>（無償の GUI。SSMS の役割。Windows 版あり）</li>
+<li><b>SQLcl</b>（新しい CLI。<code>sqlcl</code> コマンド。履歴・補完・スクリプト出力形式が豊富）</li>
+<li><b>Database Actions / ORDS</b>（ブラウザから SQL 実行・REST 公開）</li>
+<li><b>Enterprise Manager Cloud Control</b>（大規模運用の統合監視。別途サーバが必要）</li>
+</ul>
+
+<h2 id="c16">16. SQL Server 経験者が踏みやすい罠 12 選</h2>
+<div class="qa">
+<h4>① DDL を含むスクリプトをロールバックしようとする</h4>
+<p>Oracle の DDL は暗黙コミット。移行スクリプトは「DDL とデータ更新を混ぜない」構成にします。</p>
+</div>
+<div class="qa">
+<h4>② COMMIT を忘れる</h4>
+<p>SQL*Plus／SQL Developer の既定は自動コミットではありません。INSERT したのに他セッションから見えない、という問い合わせの大半はこれです。</p>
+</div>
+<div class="qa">
+<h4>③ 空文字と NULL の同一視に気づかない</h4>
+<p><code>col = ''</code> は常に偽、<code>NVL(col,'x')</code> で空文字も NULL 扱いになります。SQL Server から移した CHECK 制約やアプリの条件分岐が静かに壊れます。</p>
+</div>
+<div class="qa">
+<h4>④ NOLOCK を探す</h4>
+<p>Oracle に READ UNCOMMITTED はありません。読み取りはロックを取らないので、そもそも不要です（逆に、SELECT が古いデータを返す＝一貫性読みであることを理解しておく必要があります）。</p>
+</div>
+<div class="qa">
+<h4>⑤ 外部キー列に索引を作らない</h4>
+<p>親表のキー更新・削除時に子表へ表ロックがかかり、同時実行性が突然落ちます。Oracle では外部キー列への索引作成が定石です。</p>
+</div>
+<div class="qa">
+<h4>⑥ ユーザーとスキーマを別物として設計する</h4>
+<p>Oracle ではユーザー＝スキーマ。「アプリ接続ユーザー」と「オブジェクト所有者」を分離する設計は、権限付与とシノニムで実現します。</p>
+</div>
+<div class="qa">
+<h4>⑦ 表領域のクォータを与えずに INSERT が落ちる</h4>
+<p><code>ORA-01950: no privileges on tablespace</code>。<code>ALTER USER app QUOTA UNLIMITED ON users;</code> が必要です。</p>
+</div>
+<div class="qa">
+<h4>⑧ 大量接続を専用サーバのまま受ける</h4>
+<p>接続数＝OS プロセス数。数千接続を想定するならアプリ側のプーリングか DRCP を前提にします。</p>
+</div>
+<div class="qa">
+<h4>⑨ AWR を気軽に開く</h4>
+<p>Diagnostics Pack のライセンスが必要です。SE2 では利用不可。運用手順書に「AWR を取得」と書く前に契約を確認してください。</p>
+</div>
+<div class="qa">
+<h4>⑩ パーティション表を安易に作る</h4>
+<p>Partitioning は EE の<b>有償オプション</b>です。SQL Server の Enterprise で当たり前に使っていた感覚で作ると、ライセンス監査で指摘されます。</p>
+</div>
+<div class="qa">
+<h4>⑪ 26ai で DBUA を探す</h4>
+<p>26ai では DBUA と手動アップグレードが廃止され、<b>AutoUpgrade（java -jar autoupgrade.jar）</b>が唯一の手段です。従来手順書は全面改訂が必要です。</p>
+</div>
+<div class="qa">
+<h4>⑫ 従来型監査の設定をそのまま持ち込む</h4>
+<p>26ai で従来型監査は廃止。<code>AUDIT</code> 文による旧ポリシーの新規作成・変更はできません。<b>統合監査（<code>CREATE AUDIT POLICY</code>）</b>へ移行し、<code>ORA_SECURECONFIG</code>／<code>ORA_LOGIN_LOGOUT</code> の有効化から始めます。</p>
+</div>
+
+<div class="note"><p><b>次に読むもの。</b>ここまでで用語と構造の地図ができました。実際の設計・構築に入る際は <a href="01_technical_spec.html">第I編 技術仕様書</a>（特に第5〜13章のアーキテクチャと第22章のセキュリティ）と、数値を引く <a href="02_parameter_sheet.html">第II編 パラメータシート</a>を併用してください。SQL Server との詳細な対照は第I編第26章に集約しています。</p></div>
+
+<footer>
+第0編 初心者向け解説（ORA-INTRO-2026-01）v1.0／2026-09-19<br>
+出典は<a href="03_source_list.html">別冊 出典一覧表</a>に記載。数値の根拠は第II編パラメータシートの該当行を参照。
+</footer>
+
+</div>
+</body>
+</html>

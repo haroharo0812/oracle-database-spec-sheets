@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle AI Database 26ai 初心者向け解説・技術仕様書・パラメータシート 一式</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html" class="current">表紙・構成</a>
+  <a href="00_beginner_guide.html">第0編 初心者向け解説</a>
+  <a href="01_technical_spec.html">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">DOCUMENT SET / ORACLE AI DATABASE 26ai</p>
+  <h1>Oracle AI Database 26ai<br>初心者向け解説・技術仕様書・パラメータシート 一式</h1>
+  <table>
+    <tr><th>文書体系</th><td>第0編 初心者向け解説（ORA-INTRO-2026-01）／第I編 技術仕様書（ORA-SPEC-2026-01）／第II編 パラメータシート（ORA-PARAM-2026-01）／別冊 出典一覧表（ORA-SRC-2026-01）</td></tr>
+    <tr><th>版・作成日</th><td>v1.0／2026-09-19</td></tr>
+    <tr><th>調査対象</th><td>Oracle AI Database 26ai（内部バージョン 23.26.x）を中心に、Oracle Database 19c／21c／23ai を含むリリース体系、サポートライフサイクル、エディションとライセンス、マルチテナント（CDB／PDB）、メモリ・プロセス・記憶域アーキテクチャ、同時実行制御と UNDO／REDO、データ型、スキーマオブジェクト、オプティマイザと統計、性能機能（In-Memory／結果キャッシュ／並列／True Cache）、AI Vector Search、JSON Relational Duality、バックアップ・リカバリ（RMAN／フラッシュバック／Data Pump）、高可用性（RAC／Data Guard／Globally Distributed Database）、セキュリティ（監査／TDE／SQL Firewall）、ネットワークと接続、管理・監視、非推奨・廃止機能とアップグレード経路</td></tr>
+    <tr><th>特記</th><td>読者は Microsoft SQL Server（〜2012 世代）の設計・構築・運用経験者。全編を通じて <span class="tag mss">SQL Server との違い</span> を対比形式で併記し、第0編・第I編第26章・第II編区分 MSS に対照表を集約</td></tr>
+    <tr><th>出典</th><td>Oracle 公式ドキュメント（docs.oracle.com／26ai 文書セット）を主とする 66 件。SQL Server 側の対比値は Microsoft Learn を出典とする（すべて参照日 2026-09-19）</td></tr>
+  </table>
+</div>
+
+<h2>文書構成</h2>
+<div class="cards">
+  <div class="card">
+    <h3>第0編　初心者向け解説</h3>
+    <p>全 16 章。「SQL Server ではこうだった」を起点に Oracle の考え方を説明する入門編。版数の読み方、エディション、用語対応表、インスタンスとデータベースの関係、メモリとプロセス、表領域、MVCC と UNDO、ユーザー＝スキーマ、SQL／PL-SQL の差、バックアップ、HA、監視、Free 版での学習環境まで。最終章に「SQL Server 経験者が踏みやすい罠」を収録。</p>
+    <a href="00_beginner_guide.html">→ 00_beginner_guide.html を開く</a>
+  </div>
+  <div class="card">
+    <h3>第I編　技術仕様書</h3>
+    <p>全 26 章。リリース体系とサポート期限、ライセンス、アーキテクチャ（メモリ／プロセス／物理・論理記憶域）、マルチテナント、同時実行制御、データ型、スキーマオブジェクト、オプティマイザ、性能機能、AI Vector Search、多モデル、バックアップ、HA、セキュリティ、ネットワーク、管理・監視、非推奨・廃止まで叙述形式で整理。第26章は SQL Server 詳細対照。各章末に制約事項・未確認事項を明記。</p>
+    <a href="01_technical_spec.html">→ 01_technical_spec.html を開く</a>
+  </div>
+  <div class="card">
+    <h3>第II編　パラメータシート</h3>
+    <p>22 区分・459 行。「ID／項目／既定値／設定可能範囲・上限／単位・適用スコープ／確度／出典」の 7 列で一覧化。初期化パラメータ（メモリ・プロセス・記憶域・最適化・セキュリティ・26ai 新規）、物理／論理／データ型上限、ベクトル関連、マルチテナント、プロファイル、監査・AWR、HA、Free 版制限、廃止一覧、SQL Server 対比数値を収録。キーワード絞り込み付き。</p>
+    <a href="02_parameter_sheet.html">→ 02_parameter_sheet.html を開く</a>
+  </div>
+  <div class="card">
+    <h3>別冊　出典一覧表</h3>
+    <p>66 件。Oracle 公式ドキュメント（26ai 文書セット）を中核に、Oracle ブログ／価格表、Microsoft Learn（SQL Server 対比）、著名 DBA 一次情報（mikedietrichde.com／ORACLE-BASE）を区分・参照日・用途つきで一覧化。パラメータシートの出典番号はすべて本表に対応。</p>
+    <a href="03_source_list.html">→ 03_source_list.html を開く</a>
+  </div>
+</div>
+
+<h2>本調査で確定した要点（先に押さえるべき 18 項目）</h2>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:42px">#</th><th style="width:210px">論点</th><th>確定事実</th><th style="width:86px">出典</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>最新版の呼称</td><td>最新のロングターム・サポート・リリースは <b>Oracle AI Database 26ai</b>。23ai を「置き換える」もので、コード系列は同じ 23 系。製品名も Oracle Database → <b>Oracle AI Database</b> に改称。</td><td class="src">S01,S05</td></tr>
+<tr><td class="num">2</td><td>バージョン番号</td><td>版数は <code>23.26.x</code>（23＝基底リリース、26＝年、x＝四半期 RU）。<code>VERSION_FULL</code> は 5 桁化（例 <code>23.26.0.24.03</code>）。<b>版数を文字列パースしている監視スクリプトは要改修</b>。</td><td class="src">S05,S06</td></tr>
+<tr><td class="num">3</td><td>23ai からの移行</td><td>23ai は <b>アップグレードではなく RU 適用</b>で 26ai になる（2025-10 の 23.26.0 以降）。19c／21c からは直接アップグレード可、18c 以前は直接不可。</td><td class="src">S05,S07</td></tr>
+<tr><td class="num">4</td><td>オンプレ提供</td><td>オンプレミス Linux x86-64 の Enterprise Edition は <b>2026-01-27 に 23.26.1 として GA</b>。他プラットフォームは順次。</td><td class="src">S08</td></tr>
+<tr><td class="num">5</td><td>サポート期限</td><td>19c は Premier 2029-12-31／Extended 2030-01-01〜2032-12-31。21c は Premier 2027-07-31。23ai（＝26ai）は Premier <b>2031-12-31</b>。</td><td class="src">S03,S04</td></tr>
+<tr><td class="num">6</td><td>アップグレード手段</td><td>26ai では <b>DBUA と手動アップグレード（catctl.pl／dbupgrade）が廃止</b>。AutoUpgrade または Replay Upgrade のみ。</td><td class="src">S06</td></tr>
+<tr><td class="num">7</td><td>監査</td><td><b>従来型監査（traditional auditing）は 26ai で廃止</b>。既存設定は動くが新規作成・変更は不可。統合監査へ移行必須。<code>AUDIT_TRAIL</code> は非推奨（既定 <code>none</code>）。</td><td class="src">S06,S18,S30</td></tr>
+<tr><td class="num">8</td><td>廃止された運用ツール</td><td>26ai で <b>exp（旧エクスポート）／EM Database Express／Data Recovery Advisor（LIST・ADVISE・REPAIR FAILURE）／32bit クライアント／TLS 1.0・1.1</b> が廃止。ストアドアウトラインは本リリースが最終。</td><td class="src">S06,S20</td></tr>
+<tr><td class="num">9</td><td>新規 DB の既定変更</td><td>26ai で新規作成する DB は <b>SYSTEM／SYSAUX／USERS が BIGFILE 表領域</b>が既定。既存 DB は影響なし。</td><td class="src">S06</td></tr>
+<tr><td class="num">10</td><td>時刻の挙動変更</td><td>26ai では <b>SYSDATE／SYSTIMESTAMP を PDB 単位のタイムゾーンで管理可能</b>（既定は従来どおり）。夜間バッチの日付境界に影響し得る。</td><td class="src">S06</td></tr>
+<tr><td class="num">11</td><td>列数の上限</td><td><code>MAX_COLUMNS=EXTENDED</code> で <b>1 表 4096 列</b>（26ai の Wide Tables）。既定 <code>STANDARD</code> は従来どおり 1000 列。</td><td class="src">S10</td></tr>
+<tr><td class="num">12</td><td>非CDB の廃止</td><td>21c 以降 <b>マルチテナント（CDB）が唯一のアーキテクチャ</b>。非 CDB は存在しない。PDB 数の上限はエディション依存（<code>MAX_PDBS</code> 既定 5／254／4098）。</td><td class="src">S14,S15</td></tr>
+<tr><td class="num">13</td><td>SE2 の制限</td><td>Standard Edition 2 は <b>2 ソケットまで・DB が使う CPU スレッドは 16 まで</b>。19c 以降 <b>SE2 での RAC は非サポート</b>。パーティショニング・In-Memory・Data Guard も不可。</td><td class="src">S12,S13</td></tr>
+<tr><td class="num">14</td><td>無償版の制限</td><td>Oracle AI Database Free は <b>2 コア／2GB RAM／ユーザーデータ 12GB</b>、1 環境に 1 インストール（超過時 ORA-12954／ORA-00442）。</td><td class="src">S11</td></tr>
+<tr><td class="num">15</td><td>ベクトル検索</td><td><code>VECTOR</code> 型は <b>非 BINARY で最大 65,535 次元／BINARY で最大 65,528 次元（8 の倍数）</b>。HNSW 索引は <b>1.3×件数×次元×型サイズ</b> のベクトルプールを要し、<code>VECTOR_MEMORY_SIZE</code> は SGA の 70% まで。</td><td class="src">S22,S23</td></tr>
+<tr><td class="num">16</td><td>セキュリティ同梱</td><td><b>SQL Firewall が DB 本体に同梱</b>（26ai）。パスワード最大長は <b>1024 バイト</b>に拡張。TLS 1.3 対応、耐量子暗号（PQC）対応。</td><td class="src">S01,S28,S31</td></tr>
+<tr><td class="num">17</td><td>メモリ管理の刷新</td><td>23.4 で <b><code>MEMORY_SIZE</code>／<code>MEMORY_MAX_SIZE</code>（統合メモリ管理）</b>が追加。<code>MEMORY_SIZE</code> 設定時は <code>SGA_TARGET</code>／<code>PGA_AGGREGATE_LIMIT</code> が無視される。Linux では <code>MEMORY_TARGET</code> の明示指定は非推奨。</td><td class="src">S16,S17</td></tr>
+<tr><td class="num">18</td><td>不可逆な設定</td><td><code>MAX_STRING_SIZE=EXTENDED</code>（VARCHAR2 32767 化）は <b>STANDARD に戻せない</b>。<code>COMPATIBLE</code> は引き上げのみ（RU 23.9 以降は <code>ALTER DATABASE SET DOWNGRADE COMPATIBILITY</code> による動的変更に限り可）。</td><td class="src">S24,S25</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>SQL Server 経験者向けの読み方</h2>
+<p>本書は「SQL Server 2012 世代までの設計・構築・運用経験がある」ことを前提に、最短距離で Oracle の設計判断ができる状態になることを目標にしています。読む順序は次を推奨します。</p>
+<ol>
+  <li><b>第0編 第4章「用語対応表」</b>を先に読む。Oracle の「データベース」「スキーマ」「表領域」は SQL Server の同名概念と一致しません。ここを誤ると以降の理解がすべてずれます。</li>
+  <li><b>第0編 第5章／第9章</b>。インスタンスと DB の対応（1 インスタンス＝1 データベース、複数 DB は PDB で表現）と、UNDO による読み取り一貫性（NOLOCK が不要な理由）が Oracle 設計の中核です。</li>
+  <li>そのうえで <b>第I編</b>を通読し、必要な数値は <b>第II編</b>で引く、という使い方を想定しています。</li>
+</ol>
+<div class="note">
+<p><b>版の対比について。</b>Microsoft SQL Server に「2012 R2」という製品版は存在せず（R2 が付くのは 2008 R2）、本書では対比の基準を <b>SQL Server 2012／2008 R2 世代</b>と読み替えたうえで、現行世代（SQL Server 2016 以降）で変わった点は都度注記しています。Microsoft Learn の上限値は SQL Server 2016 以降の共通値として公開されているため、本書の対比表はその値を用いています。</p>
+</div>
+
+<h2>調査方針と確度の表記</h2>
+<p>記載内容は原則として Oracle 公式ドキュメント（26ai 文書セット）に基づきます。パラメータシートおよび本文中の数値には次の確度区分を付しています。</p>
+<table class="kv">
+  <tr><th><span class="tag ok">公式</span></th><td>Oracle 公式ドキュメントに明記された値・仕様。出典番号を付与。</td></tr>
+  <tr><th><span class="tag dt">参考</span></th><td>Oracle のブログ・価格表・著名 DBA の一次検証記事など、公式ドキュメント以外の出典による値。実務判断の前に自環境での確認を推奨。</td></tr>
+  <tr><th><span class="tag na">未確認</span></th><td>公開情報で確定できなかった項目。推測で埋めず「未確認」と明示。</td></tr>
+</table>
+<div class="warn">
+<p><b>ライセンスに関する注意。</b>本書のライセンス記述は公開情報の整理であり、契約上の解釈を保証するものではありません。特に仮想化環境（VMware 等）での必要ライセンス数、コアファクター適用、オプションの使用判定（<code>DBA_FEATURE_USAGE_STATISTICS</code> に記録される「使ってしまった」機能）は金額影響が大きく、かつ Oracle の契約文書に依存します。実施対応者は、調達・法務および Oracle 正規窓口の確認と指示のうえで判断するのが良いと想定します。</p>
+</div>
+<div class="note">
+<p><b>本書で「未確認」とした主な項目。</b>(1) 日本円のライセンス価格（Oracle 日本の価格表 PDF は本調査環境から取得できなかったため、米ドル建ての公開値のみ参考掲載）、(2) 26ai の Linux x86-64 以外のプラットフォーム GA 日、(3) Multitenant オプションのエディション別 PDB 数上限（<code>MAX_PDBS</code> の既定値 5／254／4098 は公式値、ライセンス上限 3／252／4096 は Licensing Information の記載に基づく参考値）、(4) 23ai／26ai の Extended Support 終了日（MOS Note 742060.1 では TBD 表記）。</p>
+</div>
+
+<footer>
+Oracle AI Database 26ai 文書一式 v1.0／2026-09-19 作成／出典 66 件（参照日 2026-09-19）<br>
+本書は公開情報に基づく技術調査資料であり、Oracle Corporation および Microsoft Corporation が公式に承認したものではありません。製品名・サービス名は各社の商標です。
+</footer>
+
+</div>
+</body>
+</html>

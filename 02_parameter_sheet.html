@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第II編 パラメータシート — Oracle AI Database 26ai</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html">表紙・構成</a>
+  <a href="00_beginner_guide.html">第0編 初心者向け解説</a>
+  <a href="01_technical_spec.html">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html" class="current">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">PART II / PARAMETER SHEET</p>
+  <h1>第II編　パラメータシート<br><span style="font-size:18px">Oracle AI Database 26ai — 既定値・設定範囲・上限値一覧</span></h1>
+  <table>
+    <tr><th>文書番号</th><td>ORA-PARAM-2026-01／v1.0／2026-09-19</td></tr>
+    <tr><th>収録件数</th><td>22 区分・<b id="total">—</b> 行</td></tr>
+    <tr><th>列の意味</th><td>ID／項目／既定値／設定可能範囲・上限／単位・適用スコープ／確度／出典番号（別冊に対応）</td></tr>
+    <tr><th>確度</th><td><span class="tag ok">公式</span> Oracle 公式ドキュメント記載／<span class="tag dt">参考</span> 公式以外の一次情報／<span class="tag na">未確認</span> 本調査で確定できず</td></tr>
+    <tr><th>注意</th><td>既定値は Oracle AI Database 26ai（23.26.x）の値。19c／21c とは異なる場合がある。Autonomous AI Database では既定値が異なるパラメータがある（例：<code>RESULT_CACHE_MODE</code>）</td></tr>
+  </table>
+</div>
+
+<div class="filter">
+  <input id="q" type="search" placeholder="キーワード検索（例：SGA、65535、PDB、UNDO、監査、TLS、上限）">
+  <select id="grp">
+    <option value="">すべての区分</option>
+    <option value="REL">REL｜リリース・バージョン・サポート期日</option>
+    <option value="EDN">EDN｜エディション・提供形態</option>
+    <option value="LIC">LIC｜ライセンス・オプション</option>
+    <option value="MEM">MEM｜初期化パラメータ（メモリ）</option>
+    <option value="PRC">PRC｜初期化パラメータ（プロセス・セッション）</option>
+    <option value="STO">STO｜初期化パラメータ（記憶域・UNDO・REDO）</option>
+    <option value="OPT">OPT｜初期化パラメータ（最適化・統計・並列）</option>
+    <option value="SEC">SEC｜初期化パラメータ（セキュリティ・監査）</option>
+    <option value="NEW">NEW｜23ai／26ai 新規パラメータ</option>
+    <option value="PHY">PHY｜物理上限</option>
+    <option value="LOG">LOG｜論理上限</option>
+    <option value="DTY">DTY｜データ型上限</option>
+    <option value="VEC">VEC｜ベクトル・AI</option>
+    <option value="PDB">PDB｜マルチテナント</option>
+    <option value="PRF">PRF｜プロファイル（パスワード・リソース）</option>
+    <option value="AUD">AUD｜監査・AWR・診断</option>
+    <option value="HAV">HAV｜高可用性・分散</option>
+    <option value="FRE">FRE｜Free 版・インストール要件</option>
+    <option value="DEP">DEP｜非推奨・廃止</option>
+    <option value="BKP">BKP｜バックアップ・リカバリ・データ移送</option>
+    <option value="FTR">FTR｜26ai 主要新機能チェックリスト</option>
+    <option value="MSS">MSS｜SQL Server 対比数値</option>
+  </select>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl" id="ps">
+<thead>
+<tr>
+  <th style="width:82px">ID</th>
+  <th style="width:230px">項目</th>
+  <th style="width:190px">既定値</th>
+  <th style="width:230px">設定可能範囲・上限</th>
+  <th style="width:150px">単位・適用スコープ</th>
+  <th style="width:72px">確度</th>
+  <th style="width:74px">出典</th>
+</tr>
+</thead>
+<tbody>
+
+<tr class="grp"><td colspan="7">REL｜リリース・バージョン・サポート期日</td></tr>
+<tr><td class="id">REL-001</td><td>最新リリース名</td><td>Oracle AI Database 26ai</td><td>23ai を置き換える LTS</td><td>製品名</td><td><span class="tag ok">公式</span></td><td class="src">S01,S05</td></tr>
+<tr><td class="id">REL-002</td><td>26ai の内部バージョン</td><td>23.26.x</td><td>23.26.0（2025-10）〜23.26.3（2026-07）</td><td>版数</td><td><span class="tag ok">公式</span></td><td class="src">S05,S58</td></tr>
+<tr><td class="id">REL-003</td><td>版数の構成</td><td>基底.年.四半期RU</td><td>23＝基底、26＝西暦下2桁、0-3＝四半期</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S05</td></tr>
+<tr><td class="id">REL-004</td><td><code>VERSION</code> の表記</td><td>23.0.0.0.0</td><td>major.0.0.0.0 形式（従来どおり）</td><td>V$INSTANCE 等</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">REL-005</td><td><code>VERSION_FULL</code> の表記</td><td>例 23.26.0.24.03</td><td><b>5 セグメント</b>（基底・年・RU 四半期・MRP・recut）</td><td>V$INSTANCE 等</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">REL-006</td><td>RU の提供間隔</td><td>四半期（1・4・7・10 月）</td><td>—</td><td>パッチ</td><td><span class="tag ok">公式</span></td><td class="src">S05,S58</td></tr>
+<tr><td class="id">REL-007</td><td>26ai オンプレ GA（Linux x86-64 EE）</td><td>2026-01-27（23.26.1）</td><td>他プラットフォームは順次</td><td>提供日</td><td><span class="tag dt">参考</span></td><td class="src">S08</td></tr>
+<tr><td class="id">REL-008</td><td>23.3.0 初版</td><td>2023-04</td><td>23ai の初期リリース</td><td>提供日</td><td><span class="tag dt">参考</span></td><td class="src">S08</td></tr>
+<tr><td class="id">REL-009</td><td>RU 23.5／23.6／23.7</td><td>2024-07／2024-10／2025-01</td><td>—</td><td>提供日</td><td><span class="tag ok">公式</span></td><td class="src">S58</td></tr>
+<tr><td class="id">REL-010</td><td>RU 23.8／23.9</td><td>2025-04／2025-07</td><td>—</td><td>提供日</td><td><span class="tag ok">公式</span></td><td class="src">S58</td></tr>
+<tr><td class="id">REL-011</td><td>RU 23.26.1／23.26.2／23.26.3</td><td>2026-01／2026-04／2026-07</td><td>—</td><td>提供日</td><td><span class="tag ok">公式</span></td><td class="src">S58</td></tr>
+<tr><td class="id">REL-012</td><td>19c Premier Support 終了</td><td>2029-12-31</td><td>—</td><td>期日</td><td><span class="tag dt">参考</span></td><td class="src">S03,S04</td></tr>
+<tr><td class="id">REL-013</td><td>19c Extended Support</td><td>2030-01-01 〜 2032-12-31</td><td>有償</td><td>期日</td><td><span class="tag dt">参考</span></td><td class="src">S04</td></tr>
+<tr><td class="id">REL-014</td><td>19c の Java 8 関連除外開始</td><td>2027-05-01</td><td>AIX／zLinux／HP-UX／Solaris／Windows が対象</td><td>期日</td><td><span class="tag dt">参考</span></td><td class="src">S04</td></tr>
+<tr><td class="id">REL-015</td><td>21c Premier Support 終了</td><td>2027-07-31</td><td>Extended なし</td><td>期日</td><td><span class="tag dt">参考</span></td><td class="src">S04</td></tr>
+<tr><td class="id">REL-016</td><td>23ai／26ai Premier Support 終了</td><td>2031-12-31</td><td>2029-12-31 から 2 年延長</td><td>期日</td><td><span class="tag dt">参考</span></td><td class="src">S04</td></tr>
+<tr><td class="id">REL-017</td><td>23ai／26ai Extended Support</td><td>未確定（TBD）</td><td>MOS Note 742060.1 で TBD 表記</td><td>期日</td><td><span class="tag na">未確認</span></td><td class="src">S04</td></tr>
+<tr><td class="id">REL-018</td><td>Premier Support の標準期間</td><td>5 年</td><td>LTS のみ Extended 最大 3 年</td><td>年</td><td><span class="tag ok">公式</span></td><td class="src">S03</td></tr>
+<tr><td class="id">REL-019</td><td>直接アップグレード可能な元リリース</td><td>19c／21c</td><td>18c 以前は不可（経由が必要）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S07</td></tr>
+<tr><td class="id">REL-020</td><td>12.2／18c の経路</td><td>21c を経由</td><td>その後 26ai へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S07</td></tr>
+<tr><td class="id">REL-021</td><td>12.1／11.2.0.3-0.4 の経路</td><td>12.2 → 21c → 26ai</td><td>二段階経由</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S07</td></tr>
+<tr><td class="id">REL-022</td><td>23ai から 26ai への移行</td><td>RU 適用（アップグレード不要）</td><td>23.26.0 以降を適用</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S05</td></tr>
+<tr><td class="id">REL-023</td><td>26ai の対応アップグレード手段</td><td>AutoUpgrade／Replay Upgrade</td><td>DBUA・手動方式は廃止</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+
+<tr class="grp"><td colspan="7">EDN｜エディション・提供形態</td></tr>
+<tr><td class="id">EDN-001</td><td>SE2 のソケット上限</td><td>2 ソケット</td><td>超過構成は不可</td><td>サーバ</td><td><span class="tag dt">参考</span></td><td class="src">S12</td></tr>
+<tr><td class="id">EDN-002</td><td>SE2 の CPU スレッド上限</td><td>16 スレッド</td><td>製品側で上限が効く</td><td>DB インスタンス</td><td><span class="tag dt">参考</span></td><td class="src">S12</td></tr>
+<tr><td class="id">EDN-003</td><td>SE2 の RAC 対応</td><td>不可（19c 以降）</td><td>18c 以前は可</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S12</td></tr>
+<tr><td class="id">EDN-004</td><td>SE2 の Partitioning</td><td>利用不可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-005</td><td>SE2 の Database In-Memory</td><td>利用不可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-006</td><td>SE2 の Data Guard</td><td>利用不可</td><td>Standard Edition HA は別途あり</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-007</td><td>SE2 の Diagnostics／Tuning Pack</td><td>利用不可</td><td>AWR／ASH／ADDM が使えない</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-008</td><td>EE の RAC</td><td>有償オプション</td><td>RAC One Node も同様</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-009</td><td>EE の Data Guard（REDO 適用）</td><td>標準機能（追加費用なし）</td><td>読み取り利用は Active Data Guard（有償）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-010</td><td>Machine Learning（旧 Advanced Analytics）</td><td>追加ライセンス不要</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-011</td><td>Spatial and Graph</td><td>追加ライセンス不要</td><td>Property Graph・RDF を含む</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-012</td><td>SQL Firewall</td><td>26ai で本体同梱</td><td>従来は Database Vault 等が前提</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S28</td></tr>
+<tr><td class="id">EDN-013</td><td>Automatic Indexing</td><td>EE-ES（Exadata）限定</td><td>オンプレ EE では不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-014</td><td>Real-Time Statistics／SQL Quarantine／Automatic Zone Maps</td><td>EE-ES（Exadata）限定</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-015</td><td>Hybrid Columnar Compression</td><td>対象ストレージ限定</td><td>EE は ZFS／Axiom／FS1、EE-ES は Exadata</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-016</td><td>Database In-Memory Base Level</td><td>16 GB まで</td><td><code>INMEMORY_FORCE=BASE_LEVEL</code>。RAC はインスタンスあたり 16GB</td><td>GB</td><td><span class="tag ok">公式</span></td><td class="src">S50</td></tr>
+<tr><td class="id">EDN-017</td><td>Base Database Service の階層</td><td>SE／EE／EE-HP／EE-EP</td><td>階層により同梱オプションが異なる</td><td>OCI</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">EDN-018</td><td>Autonomous AI Database の結果キャッシュ既定</td><td><code>FORCE</code></td><td>オンプレ既定は <code>MANUAL</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S48</td></tr>
+<tr><td class="id">EDN-019</td><td>Autonomous のベクトルメモリ</td><td>自動伸縮（明示設定不可）</td><td>SGA の 70% まで</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S23</td></tr>
+
+<tr class="grp"><td colspan="7">LIC｜ライセンス・オプション</td></tr>
+<tr><td class="id">LIC-001</td><td>主要メトリック</td><td>Processor／Named User Plus</td><td>—</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-002</td><td>x86 のコアファクター</td><td>0.5</td><td>2 コアで 1 Processor ライセンス</td><td>係数</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-003</td><td>EE の NUP 最低数</td><td>25 NUP／プロセッサ</td><td>—</td><td>ユーザー</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-004</td><td>SE2 の NUP 最低数</td><td>10 NUP／サーバ</td><td>—</td><td>ユーザー</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-005</td><td>EE 価格（米ドル、2026-08-03 版）</td><td>Processor 47,500 USD</td><td>NUP 950 USD</td><td>USD</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-006</td><td>SE2 価格（米ドル、同上）</td><td>Processor 17,500 USD</td><td>NUP 350 USD</td><td>USD</td><td><span class="tag dt">参考</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-007</td><td>日本円価格</td><td>本書では未掲載</td><td>Oracle 日本の価格表 PDF を参照</td><td>JPY</td><td><span class="tag na">未確認</span></td><td class="src">S60</td></tr>
+<tr><td class="id">LIC-008</td><td>機能使用実績の記録先</td><td><code>DBA_FEATURE_USAGE_STATISTICS</code></td><td>オプション使用の判定材料になる</td><td>ビュー</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-009</td><td>Multitenant なしで使える PDB 数</td><td>3</td><td>4 個目から Multitenant オプション</td><td>PDB</td><td><span class="tag dt">参考</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-010</td><td>EE＋Multitenant の PDB 上限</td><td>252</td><td>—</td><td>PDB</td><td><span class="tag dt">参考</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-011</td><td>EE-ES（Exadata）の PDB 上限</td><td>4096</td><td>—</td><td>PDB</td><td><span class="tag dt">参考</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-012</td><td>主な有償オプション</td><td>RAC／Multitenant／Partitioning／In-Memory／Advanced Compression／Advanced Security／Database Vault／Label Security／Active Data Guard／OLAP／Real Application Testing</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-013</td><td>主な管理パック</td><td>Diagnostics Pack／Tuning Pack</td><td>Tuning Pack は Diagnostics Pack が前提</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">LIC-014</td><td>RMAN ディスクバックアップ暗号化</td><td>Advanced Security が必要</td><td>テープ（OSB／SBT）は不要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">LIC-015</td><td>仮想化（ソフトパーティショニング）</td><td>原則として数量根拠に認められない</td><td>契約・Oracle 窓口の確認が必要</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S60</td></tr>
+
+<tr class="grp"><td colspan="7">MEM｜初期化パラメータ（メモリ）</td></tr>
+<tr><td class="id">MEM-001</td><td><code>MEMORY_SIZE</code>（統合メモリ管理）</td><td>0</td><td>1536 MB 〜 <code>MEMORY_MAX_SIZE</code></td><td>バイト／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S16</td></tr>
+<tr><td class="id">MEM-002</td><td><code>MEMORY_SIZE</code> の変更可否</td><td><code>ALTER SYSTEM</code>（増加のみ）</td><td>起動時の値未満には下げられない。PDB 不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S16</td></tr>
+<tr><td class="id">MEM-003</td><td><code>MEMORY_SIZE</code> 設定時に無視されるパラメータ</td><td><code>SGA_TARGET</code>／<code>PGA_AGGREGATE_LIMIT</code>／<code>MEMORY_MAX_TARGET</code></td><td><code>MEMORY_TARGET</code> は 0 にする（非 0 は警告）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S16</td></tr>
+<tr><td class="id">MEM-004</td><td><code>MEMORY_TARGET</code></td><td>0</td><td>152 MB 〜 <code>MEMORY_MAX_TARGET</code></td><td>バイト／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S17</td></tr>
+<tr><td class="id">MEM-005</td><td><code>MEMORY_TARGET</code> の Linux 運用</td><td>明示設定は非推奨</td><td>HugePages 併用不可、<code>USE_LARGE_PAGES=ONLY</code> で起動失敗の恐れ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S17</td></tr>
+<tr><td class="id">MEM-006</td><td><code>SGA_TARGET</code></td><td>0（自動調整は IMMEDIATE モードのみ許可）</td><td>64 MB 〜 <code>SGA_MAX_SIZE</code></td><td>バイト／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S39</td></tr>
+<tr><td class="id">MEM-007</td><td><code>SGA_TARGET</code> の PDB 制約</td><td>CDB 値以下</td><td>PDB の <code>DB_CACHE_SIZE</code>／<code>SHARED_POOL_SIZE</code>／<code>SGA_MIN_SIZE</code> の 2 倍以上</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S39</td></tr>
+<tr><td class="id">MEM-008</td><td><code>SGA_TARGET</code> が自動調整する領域</td><td>バッファキャッシュ／共有プール／ラージプール／Java プール／Streams プール／データ転送キャッシュ</td><td>ログバッファ・固定 SGA・他ブロックサイズのキャッシュは対象外</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S39</td></tr>
+<tr><td class="id">MEM-009</td><td><code>PGA_AGGREGATE_TARGET</code></td><td>10 MB または SGA の 20% の大きい方</td><td>10 MB 〜 4096 GB − 1</td><td>バイト／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S40</td></tr>
+<tr><td class="id">MEM-010</td><td><code>PGA_AGGREGATE_TARGET</code>＝0 の効果</td><td><code>WORKAREA_SIZE_POLICY=MANUAL</code></td><td>非 0 なら AUTO</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S40</td></tr>
+<tr><td class="id">MEM-011</td><td><code>PGA_AGGREGATE_LIMIT</code>（既定式）</td><td><code>PGA_AGGREGATE_TARGET</code> の 200%</td><td><code>MEMORY_TARGET</code> 設定時は <code>MEMORY_MAX_TARGET</code>、PAT=0 明示時は物理メモリの 90%−SGA</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S41</td></tr>
+<tr><td class="id">MEM-012</td><td><code>PGA_AGGREGATE_LIMIT</code> の下限</td><td>2 GB／3 MB×<code>PROCESSES</code>／RAC は 5 MB×<code>PROCESSES</code> の最大値</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S41</td></tr>
+<tr><td class="id">MEM-013</td><td>PGA 上限超過時の動作</td><td>チューニング不能メモリ最大のセッションのコールを終了 → 収まらなければセッション終了</td><td>SYS・バックグラウンドは除外（トレース出力）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S41</td></tr>
+<tr><td class="id">MEM-014</td><td>PDB の <code>PGA_AGGREGATE_TARGET</code> 制約</td><td>CDB 値以下</td><td>CDB／PDB の <code>PGA_AGGREGATE_LIMIT</code> の 50% 以下</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S40</td></tr>
+<tr><td class="id">MEM-015</td><td><code>DB_CACHE_SIZE</code>（<code>SGA_TARGET</code> 未設定時）</td><td>48 MB と 4 MB×CPU 数の大きい方</td><td>最小 4 MB×CPU 数。粒度（granule）単位に丸め</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-016</td><td><code>DB_CACHE_SIZE</code>（<code>SGA_TARGET</code> 設定時）</td><td>0（内部決定）</td><td>指定値は下限として作用</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-017</td><td><code>DB_CACHE_SIZE</code> の PDB 設定</td><td>Oracle は非推奨</td><td>PDB では <code>SGA_TARGET</code> を使う</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-018</td><td><code>SHARED_POOL_SIZE</code>（<code>SGA_TARGET</code> 未設定時）</td><td>64 ビット：128 MB／32 ビット：64 MB</td><td>最小は粒度サイズ、最大は OS 依存</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-019</td><td>ASM 使用時の共有プール追加量</td><td>外部冗長：100GB ごと 1MB＋2MB</td><td>標準冗長：50GB ごと 1MB＋4MB／高冗長：33GB ごと 1MB＋6MB</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-020</td><td><code>LOG_BUFFER</code></td><td>2 MB 〜 32 MB（SGA サイズと CPU 数から自動決定）</td><td>最小 2 MB、最大は OS 依存。変更不可（静的）</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-021</td><td>REDO ストランド数</td><td>CPU 16 個ごとに 1、最低 2</td><td>1 ストランド 2 MB</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">MEM-022</td><td><code>INMEMORY_SIZE</code></td><td>0（IM 列ストア無効）</td><td>0 〜 SGA の空き。100 MB 未満は「拡張可能・未割当」</td><td>バイト／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S50</td></tr>
+<tr><td class="id">MEM-023</td><td><code>INMEMORY_SIZE</code> の変更</td><td><code>ALTER SYSTEM</code>（起動時の値以上）</td><td>有効化には再起動が必要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S50</td></tr>
+<tr><td class="id">MEM-024</td><td>In-Memory 自動サイズ調整の条件（26ai）</td><td><code>SGA_TARGET&gt;0</code>／<code>INMEMORY_AUTOMATIC_LEVEL=MEDIUM|HIGH</code>／<code>VECTOR_MEMORY_SIZE=0</code></td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S50</td></tr>
+<tr><td class="id">MEM-025</td><td><code>VECTOR_MEMORY_SIZE</code></td><td>0</td><td>0 〜 SGA サイズの 70%</td><td>バイト／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S51</td></tr>
+<tr><td class="id">MEM-026</td><td><code>VECTOR_MEMORY_SIZE</code> の RAC 挙動</td><td>インスタンスごとに異なる値を設定可能</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S51</td></tr>
+<tr><td class="id">MEM-027</td><td><code>MEMOPTIMIZE_POOL_SIZE</code></td><td>本書では未採取</td><td>バッファ 75%＋ハッシュ索引 25% の構成</td><td>バイト</td><td><span class="tag na">未確認</span></td><td class="src">S26</td></tr>
+<tr><td class="id">MEM-028</td><td>SGA の主要構成要素</td><td>バッファキャッシュ／共有プール／REDO ログバッファ／ラージプール／Java プール／固定 SGA</td><td>任意：In-Memory 領域、ベクトルプール、Memoptimize プール</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S26</td></tr>
+<tr><td class="id">MEM-029</td><td>共有プールの予約プール閾値</td><td>5 KB 超の連続確保</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S26</td></tr>
+<tr><td class="id">MEM-030</td><td>UGA の配置</td><td>専用サーバ：PGA 内／共有サーバ：SGA（ラージプール等）</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S26</td></tr>
+<tr><td class="id">MEM-031</td><td>バッファの状態</td><td>未使用／クリーン／ダーティ</td><td>LRU（12c 以降は温度ベースも併用）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S26</td></tr>
+
+<tr class="grp"><td colspan="7">PRC｜初期化パラメータ（プロセス・セッション）</td></tr>
+<tr><td class="id">PRC-001</td><td><code>PROCESSES</code></td><td>導出値（コア数に依存、アラートログに記録）</td><td>80 〜 OS 依存。<b>静的（再起動要）</b></td><td>個／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S42</td></tr>
+<tr><td class="id">PRC-002</td><td><code>SESSIONS</code></td><td><code>(1.5 × PROCESSES) + 22</code></td><td>1 〜 262,143（2<sup>18</sup>−1）</td><td>個／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S43</td></tr>
+<tr><td class="id">PRC-003</td><td><code>SESSIONS</code> の PDB 超過時エラー</td><td><code>ORA-00018</code></td><td>PDB 値は CDB 値以下</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S43</td></tr>
+<tr><td class="id">PRC-004</td><td>共有サーバ時の <code>SESSIONS</code> 目安</td><td>接続総数 × 1.1</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S43</td></tr>
+<tr><td class="id">PRC-005</td><td><code>TRANSACTIONS</code></td><td><code>SESSIONS</code> から導出</td><td>本書では既定式未採取</td><td>個</td><td><span class="tag na">未確認</span></td><td class="src">S43</td></tr>
+<tr><td class="id">PRC-006</td><td><code>OPEN_CURSORS</code></td><td>50</td><td>0 〜 65,535</td><td>個／セッション</td><td><span class="tag ok">公式</span></td><td class="src">S45</td></tr>
+<tr><td class="id">PRC-007</td><td><code>SESSION_CACHED_CURSORS</code></td><td>50</td><td>0 〜 OS 依存</td><td>個／セッション</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-008</td><td><code>CURSOR_SHARING</code></td><td><code>EXACT</code></td><td><code>EXACT</code>／<code>FORCE</code>（<code>SIMILAR</code> は廃止済み）</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S48</td></tr>
+<tr><td class="id">PRC-009</td><td><code>CPU_COUNT</code></td><td>0（OS の CPU 数を動的使用）</td><td>0 〜 上限なし（実 CPU 数を超える指定はエラー）</td><td>個／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-010</td><td><code>CPU_COUNT</code> の既定上限（特殊インスタンス）</td><td>ASM Proxy 2／ASM 4／IOServer 8</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-011</td><td>インスタンスケージング</td><td><code>RESOURCE_MANAGER_PLAN</code> 設定時に <code>CPU_COUNT</code> が上限として作用</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-012</td><td><code>JOB_QUEUE_PROCESSES</code></td><td><code>min(CPU_COUNT×20, SESSIONS/4)</code>（開いているコンテナ数×2 を下限）</td><td>0 〜 4,000</td><td>個／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-013</td><td><code>JOB_QUEUE_PROCESSES=0</code> の影響</td><td>スケジューラ・MV 自動リフレッシュ・自動タスクが停止</td><td>PDB 単位で 0 にすればその PDB のみ停止</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-014</td><td>PDB あたりのジョブワーカー推奨</td><td>2 以上</td><td>CDB ルートは開いているコンテナ数の 2 倍以上</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">PRC-015</td><td>必須バックグラウンドプロセス</td><td>PMON／CLMN／PMAN／LREG／SMON／DBW／LGWR／CKPT／MMON／MMNL／RECO／VKTM／DIAG／PSP0／GEN0／NMON</td><td>読み取り専用インスタンスでは一部無効</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">PRC-016</td><td>NMON（Network Monitor）</td><td>26ai の新規プロセス</td><td>ヘルススコア 0〜100 を算出</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">PRC-017</td><td>任意バックグラウンドプロセス</td><td>ARCn／CJQ0／Jnnn／FBDA／SMCO／Wnnn／Innn／Pnnn</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">PRC-018</td><td>DBW プロセスの命名範囲</td><td>DBW0〜DBW9、DBWa〜DBWz、BW36〜BW99</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">PRC-019</td><td>LGWR の書き出し契機</td><td>コミット時／ログ切替時／3 秒ごと／1 MB 蓄積時</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">PRC-020</td><td>接続方式</td><td>専用サーバ（既定）／共有サーバ／DRCP／CMAN-TDM</td><td>26ai は DRCP の複数名前付きプールに対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">PRC-021</td><td>リスナー既定ポート</td><td>TCP 1521</td><td>変更可</td><td>ポート</td><td><span class="tag ok">公式</span></td><td class="src">S02</td></tr>
+<tr><td class="id">PRC-022</td><td>32 ビットクライアント</td><td>26ai で廃止</td><td>64 ビットクライアントへ移行</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">PRC-023</td><td>読み取り専用インスタンス</td><td><code>INSTANCE_MODE=READ_ONLY</code></td><td>既定は <code>READ_WRITE</code></td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+
+<tr class="grp"><td colspan="7">STO｜初期化パラメータ（記憶域・UNDO・REDO）</td></tr>
+<tr><td class="id">STO-001</td><td><code>DB_BLOCK_SIZE</code></td><td>8,192 バイト</td><td>2,048 〜 32,768（OS 依存）。<b>DB 作成後変更不可</b></td><td>バイト／DB</td><td><span class="tag ok">公式</span></td><td class="src">S44</td></tr>
+<tr><td class="id">STO-002</td><td><code>DB_BLOCK_SIZE</code> の RAC 制約</td><td>全インスタンスで同一</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S44</td></tr>
+<tr><td class="id">STO-003</td><td><code>DB_FILES</code></td><td>200</td><td>最小＝既存データファイルの最大絶対ファイル番号、最大は OS 依存。<b>動的変更不可</b></td><td>個／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S47</td></tr>
+<tr><td class="id">STO-004</td><td><code>DB_RECOVERY_FILE_DEST_SIZE</code></td><td>0</td><td><code>ALTER SYSTEM ... SID='*'</code>。PDB 変更不可</td><td>バイト／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S47</td></tr>
+<tr><td class="id">STO-005</td><td>FRA サイズ見積の余裕</td><td>+10%</td><td>ブロック 0・OS ヘッダは計算に含まれない</td><td>%</td><td><span class="tag ok">公式</span></td><td class="src">S47</td></tr>
+<tr><td class="id">STO-006</td><td><code>UNDO_MANAGEMENT</code></td><td><code>AUTO</code></td><td><code>AUTO</code>／<code>MANUAL</code>。<b>CDB では AUTO 必須</b>。静的</td><td>インスタンス／PDB</td><td><span class="tag ok">公式</span></td><td class="src">S46</td></tr>
+<tr><td class="id">STO-007</td><td><code>UNDO_RETENTION</code></td><td>900 秒</td><td>0 〜 2<sup>31</sup>−1</td><td>秒／CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S46</td></tr>
+<tr><td class="id">STO-008</td><td>実効 UNDO 保持時間の確認</td><td><code>V$UNDOSTAT.TUNED_UNDORETENTION</code></td><td>自動チューニングされる</td><td>秒</td><td><span class="tag ok">公式</span></td><td class="src">S46</td></tr>
+<tr><td class="id">STO-009</td><td>PDB の <code>UNDO_RETENTION</code> 継承</td><td>19.9 以降、CDB 値を継承しない</td><td>PDB ごとに明示設定が必要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S46</td></tr>
+<tr><td class="id">STO-010</td><td><code>RETENTION GUARANTEE</code></td><td>既定は無効</td><td>UNDO 表領域単位で設定</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S29</td></tr>
+<tr><td class="id">STO-011</td><td><code>FAST_START_MTTR_TARGET</code></td><td>0（無効）</td><td>0 〜 3,600 秒。PDB 変更不可</td><td>秒／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">STO-012</td><td>増分チェックポイントの確認間隔</td><td>DBW が最低 3 秒ごと</td><td>—</td><td>秒</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+<tr><td class="id">STO-013</td><td><code>DB_BLOCK_CHECKSUM</code></td><td><code>TYPICAL</code></td><td><code>OFF|FALSE</code>／<code>TYPICAL|TRUE</code>／<code>FULL</code>。PDB 変更不可</td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-014</td><td><code>DB_BLOCK_CHECKSUM</code> のオーバーヘッド</td><td>TYPICAL 1〜2%／FULL 4〜5%</td><td>—</td><td>%</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-015</td><td><code>DB_BLOCK_CHECKING</code></td><td><code>FALSE</code></td><td><code>FALSE|OFF</code>／<code>LOW</code>／<code>MEDIUM</code>／<code>TRUE|FULL</code></td><td>インスタンス／PDB</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-016</td><td><code>DB_BLOCK_CHECKING</code> のオーバーヘッド</td><td>1〜10%</td><td>DML 集中時はさらに高い</td><td>%</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-017</td><td><code>DB_BLOCK_CHECKING</code> の PDB 制約</td><td>CDB で有効化すると PDB で無効化不可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-018</td><td><code>DB_LOST_WRITE_PROTECT</code></td><td><code>AUTO</code></td><td><code>AUTO</code>／<code>TYPICAL</code>／<code>FULL</code>／<code>NONE</code></td><td>インスタンス／PDB（RU 23.7 以降）</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-019</td><td>AUTO の適用ラグ閾値</td><td>60 秒 と FSFO 適用ラグ閾値の 2/3 の小さい方</td><td>—</td><td>秒</td><td><span class="tag ok">公式</span></td><td class="src">S49</td></tr>
+<tr><td class="id">STO-020</td><td><code>COMPATIBLE</code></td><td>リリース依存（例 23.6.0）</td><td>19.0.0 〜 現行リリース。<b>引き上げのみ</b></td><td>版数／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S25</td></tr>
+<tr><td class="id">STO-021</td><td><code>COMPATIBLE</code> の動的変更</td><td>RU 23.9 以降で可能</td><td><code>ALTER DATABASE SET DOWNGRADE COMPATIBILITY TO '...'</code>。RU 23.8 以前は不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S25</td></tr>
+<tr><td class="id">STO-022</td><td><code>COMPATIBLE</code> の RAC／Data Guard 制約</td><td>全インスタンス・プライマリとスタンバイで同一</td><td>PDB 変更不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S25</td></tr>
+<tr><td class="id">STO-023</td><td>AI Vector Search 利用の <code>COMPATIBLE</code></td><td>23.4.0 以上</td><td>26ai の新ベクトル機能は 23.6.0 以上</td><td>版数</td><td><span class="tag ok">公式</span></td><td class="src">S22,S01</td></tr>
+<tr><td class="id">STO-024</td><td><code>MAX_STRING_SIZE</code></td><td><code>STANDARD</code></td><td><code>STANDARD</code>／<code>EXTENDED</code>。<b>EXTENDED から戻せない</b></td><td>CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S24</td></tr>
+<tr><td class="id">STO-025</td><td><code>MAX_STRING_SIZE</code> 変更の前提</td><td><code>COMPATIBLE</code> 12.0.0.0 以上</td><td>UPGRADE モードで <code>utl32k.sql</code>、その後 <code>utlrp.sql</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S24</td></tr>
+<tr><td class="id">STO-026</td><td><code>MAX_STRING_SIZE</code> 変更の副作用</td><td>ビュー無効化、関数索引が <code>ORA-01450</code> で使用不能になる場合あり</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S24</td></tr>
+<tr><td class="id">STO-027</td><td>新規 DB の既定表領域形式（26ai）</td><td>SYSTEM／SYSAUX／USERS が BIGFILE</td><td>既存 DB は影響なし</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">STO-028</td><td>セグメント領域管理</td><td>ASSM（自動）が既定</td><td>ASSM では <code>PCTUSED</code>／<code>FREELISTS</code> は未使用</td><td>表領域</td><td><span class="tag ok">公式</span></td><td class="src">S33</td></tr>
+<tr><td class="id">STO-029</td><td>ローカル管理表領域の既定エクステント</td><td>自動割当（UNIFORM 指定時は既定 1 MB）</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S33</td></tr>
+<tr><td class="id">STO-030</td><td>データブロックの固定オーバーヘッド</td><td>約 84〜107 バイト</td><td>ITL エントリは 1 トランザクションあたり約 23 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S33</td></tr>
+<tr><td class="id">STO-031</td><td>初期エクステントの最小ブロック数</td><td>2 ブロック</td><td>—</td><td>ブロック</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">STO-032</td><td><code>TEMP_UNDO_ENABLED</code></td><td>本書では既定値未採取</td><td>一時表の UNDO を一時表領域に配置</td><td>セッション・システム</td><td><span class="tag na">未確認</span></td><td class="src">S33</td></tr>
+
+<tr class="grp"><td colspan="7">OPT｜初期化パラメータ（最適化・統計・並列）</td></tr>
+<tr><td class="id">OPT-001</td><td><code>OPTIMIZER_MODE</code></td><td><code>ALL_ROWS</code></td><td><code>ALL_ROWS</code>／<code>FIRST_ROWS</code>／<code>FIRST_ROWS_1|10|100|1000</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S48</td></tr>
+<tr><td class="id">OPT-002</td><td><code>OPTIMIZER_ADAPTIVE_PLANS</code></td><td><code>TRUE</code></td><td>TRUE／FALSE</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-003</td><td><code>OPTIMIZER_ADAPTIVE_STATISTICS</code></td><td><code>FALSE</code></td><td>TRUE／FALSE</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-004</td><td><code>OPTIMIZER_ADAPTIVE_REPORTING_ONLY</code></td><td><code>FALSE</code></td><td>TRUE で報告のみ</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-005</td><td>適応計画の有効条件</td><td><code>OPTIMIZER_FEATURES_ENABLE ≥ 12.1.0.1</code></td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-006</td><td><code>STATISTICS_LEVEL</code></td><td><code>TYPICAL</code></td><td><code>BASIC</code>／<code>TYPICAL</code>／<code>ALL</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">OPT-007</td><td><code>STATISTICS_LEVEL=BASIC</code> の影響</td><td>AWR・ADDM・自動統計収集・ASMM・各種アドバイザが停止</td><td>Oracle は非推奨</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">OPT-008</td><td><code>RESULT_CACHE_MODE</code></td><td>オンプレ <code>MANUAL</code>／Autonomous <code>FORCE</code></td><td><code>MANUAL</code>／<code>MANUAL_TEMP</code>／<code>FORCE</code>／<code>FORCE_TEMP</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S48</td></tr>
+<tr><td class="id">OPT-009</td><td><code>RESULT_CACHE_INTEGRITY</code></td><td>本書では既定値未採取</td><td>FORCE 系利用時は <code>ENFORCED</code> を推奨</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S48</td></tr>
+<tr><td class="id">OPT-010</td><td><code>PARALLEL_DEGREE_POLICY</code></td><td><code>MANUAL</code></td><td><code>MANUAL</code>／<code>LIMITED</code>／<code>AUTO</code>／<code>ADAPTIVE</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S55</td></tr>
+<tr><td class="id">OPT-011</td><td><code>PARALLEL_MAX_SERVERS</code></td><td><code>PARALLEL_THREADS_PER_CPU × CPU_COUNT × 同時並列ユーザー数 × 5</code></td><td>0 〜 32,767</td><td>個／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S55</td></tr>
+<tr><td class="id">OPT-012</td><td>同時並列ユーザー数の決まり方</td><td>SGA_TARGET／MEMORY_TARGET 設定時 4、PGA のみ 2、いずれも未設定 1</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S55</td></tr>
+<tr><td class="id">OPT-013</td><td><code>PARALLEL_MAX_SERVERS</code> の上限制約</td><td><code>PROCESSES</code> − 予約プロセス数</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S55</td></tr>
+<tr><td class="id">OPT-014</td><td>並列ヒント使用時</td><td>パラメータに関係なく自動 DOP 有効</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S55</td></tr>
+<tr><td class="id">OPT-015</td><td>SQL Quarantine の制御</td><td><code>OPTIMIZER_CAPTURE_SQL_QUARANTINE</code>／<code>OPTIMIZER_USE_SQL_QUARANTINE</code></td><td>Exadata 限定機能</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S38,S13</td></tr>
+<tr><td class="id">OPT-016</td><td>Expression Statistics Store の永続化間隔</td><td>15 分</td><td><code>DBMS_STATS.FLUSH_DATABASE_MONITORING_INFO</code> で即時化</td><td>分</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-017</td><td>近似問い合わせの精度目安</td><td>97% 超（信頼度 95%）</td><td><code>APPROX_COUNT_DISTINCT</code> 等</td><td>%</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-018</td><td>近似化の自動適用パラメータ</td><td><code>APPROX_FOR_AGGREGATION</code>／<code>APPROX_FOR_COUNT_DISTINCT</code>／<code>APPROX_FOR_PERCENTILE</code></td><td>既定は無効</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S38</td></tr>
+<tr><td class="id">OPT-019</td><td><code>SQL_TRANSPILER</code></td><td><code>OFF</code></td><td><code>ON</code>／<code>OFF</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">OPT-020</td><td><code>PLSQL_FUNCTION_DYNAMIC_STATS</code></td><td>本書では既定値未採取</td><td>RU 23.8 で追加</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+
+<tr class="grp"><td colspan="7">SEC｜初期化パラメータ（セキュリティ・監査）</td></tr>
+<tr><td class="id">SEC-001</td><td><code>AUDIT_TRAIL</code></td><td><code>none</code></td><td><code>none</code>／<code>os</code>／<code>db[,extended]</code>／<code>xml[,extended]</code>。<b>非推奨</b>（従来型監査用）</td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S18</td></tr>
+<tr><td class="id">SEC-002</td><td>従来型監査の状態（26ai）</td><td>廃止（新規作成・変更不可）</td><td>既存ポリシーは動作し削除のみ可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06,S30</td></tr>
+<tr><td class="id">SEC-003</td><td>統合監査の格納先</td><td><code>AUDSYS.AUD$UNIFIED</code>（既定表領域 SYSAUX）</td><td>参照は <code>UNIFIED_AUDIT_TRAIL</code> ビュー</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">SEC-004</td><td>DB 書き込み不可時の監査出力先</td><td><code>$ORACLE_BASE/audit/$ORACLE_SID/*.BIN</code></td><td>ビューからも参照可能</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">SEC-005</td><td>既定で有効な監査ポリシー</td><td><code>ORA_SECURECONFIG</code>（12.2 以降の新規 DB）／<code>ORA_LOGIN_LOGOUT</code>（26ai 以降）</td><td>11g からのアップグレードでは手動有効化が必要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">SEC-006</td><td>監査ロール</td><td><code>AUDIT_ADMIN</code>／<code>AUDIT_VIEWER</code></td><td>職務分離の基本</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">SEC-007</td><td><code>UNIFIED_AUDIT_TRAIL_EXCLUDE_COLUMNS</code></td><td>RU 23.6 で追加</td><td>機微データの監査証跡格納を抑止</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S21</td></tr>
+<tr><td class="id">SEC-008</td><td><code>WALLET_ROOT</code></td><td>既定値なし</td><td>正規化パス 255 文字以内。<b>静的</b>。RAC は全インスタンス同一</td><td>パス／インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S52</td></tr>
+<tr><td class="id">SEC-009</td><td><code>TDE_CONFIGURATION</code></td><td>—</td><td><code>WALLET_ROOT</code> 設定が前提</td><td>CDB・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S52</td></tr>
+<tr><td class="id">SEC-010</td><td><code>ENCRYPTION_WALLET_LOCATION</code></td><td>26ai で廃止</td><td><code>WALLET_ROOT</code> へ移行</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">SEC-011</td><td><code>TABLESPACE_ENCRYPTION</code></td><td>クラウド <code>AUTO_ENABLE</code>／オンプレ <code>MANUAL_ENABLE</code></td><td><code>AUTO_ENABLE</code>／<code>MANUAL_ENABLE</code>／<code>DECRYPT_ONLY</code>。<b>静的</b></td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S52</td></tr>
+<tr><td class="id">SEC-012</td><td><code>ENCRYPT_NEW_TABLESPACES</code></td><td>非推奨</td><td><code>TABLESPACE_ENCRYPTION</code> が優先</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S52,S06</td></tr>
+<tr><td class="id">SEC-013</td><td>TLS の対応バージョン</td><td>TLS 1.2／1.3</td><td><b>TLS 1.0／1.1 は 26ai で廃止</b>。推奨は 1.3</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">SEC-014</td><td>FIPS 140-3 モードでの 3DES</td><td>廃止</td><td>AES へ移行、19.22 以前のウォレットは変換</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S20</td></tr>
+<tr><td class="id">SEC-015</td><td>RMAN バックアップ暗号化の既定アルゴリズム</td><td>AES256（26ai）</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">SEC-016</td><td>パスワード最大長</td><td>1,024 バイト（26ai）</td><td>従来は 30 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S31</td></tr>
+<tr><td class="id">SEC-017</td><td>10G パスワードベリファイア</td><td>26ai で廃止</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">SEC-018</td><td>SQL Firewall の適用単位</td><td>データベースアカウント単位</td><td>許可 SQL＋信頼された接続コンテキスト</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S28</td></tr>
+<tr><td class="id">SEC-019</td><td>SQL Firewall の適用モード</td><td>観測＋ログ／ブロック＋ログ</td><td><code>DBMS_SQL_FIREWALL.ENABLE_ALLOW_LIST</code> の <code>block</code> 引数</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S28,S59</td></tr>
+<tr><td class="id">SEC-020</td><td>SQL Firewall の管理ロール</td><td><code>SQL_FIREWALL_ADMIN</code>／<code>SQL_FIREWALL_VIEWER</code></td><td>Data Safe からの集中管理も可能</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S59</td></tr>
+<tr><td class="id">SEC-021</td><td>開発者ロール</td><td><code>DB_DEVELOPER_ROLE</code></td><td>23ai で追加</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">SEC-022</td><td>スキーマ権限</td><td>26ai で追加</td><td>スキーマ全体に対する権限付与</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">SEC-023</td><td>管理権限の種類</td><td>SYSDBA／SYSOPER／SYSBACKUP／SYSDG／SYSKM／SYSRAC</td><td>職務分離の基礎</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S02</td></tr>
+<tr><td class="id">SEC-024</td><td>多要素認証（26ai）</td><td>OCI IAM／Cisco Duo／メール等</td><td>関連パラメータ <code>MFA_*</code>（RU 23.9）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S21,S31</td></tr>
+<tr><td class="id">SEC-025</td><td><code>MLE_PROG_LANGUAGES</code></td><td><code>ALL</code></td><td><code>ALL</code>／<code>JAVASCRIPT</code>／<code>OFF</code>。上位で OFF にすると下位で有効化不可</td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+
+<tr class="grp"><td colspan="7">NEW｜23ai／26ai 新規パラメータ</td></tr>
+<tr><td class="id">NEW-001</td><td><code>MAX_COLUMNS</code>（RU 23.4）</td><td><code>STANDARD</code></td><td><code>STANDARD</code>＝1,000 列／<code>EXTENDED</code>＝4,096 列</td><td>DB</td><td><span class="tag ok">公式</span></td><td class="src">S21,S10</td></tr>
+<tr><td class="id">NEW-002</td><td><code>MEMORY_SIZE</code>／<code>MEMORY_MAX_SIZE</code>（RU 23.4）</td><td>0</td><td>統合メモリ管理。MEM 区分参照</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S21,S16</td></tr>
+<tr><td class="id">NEW-003</td><td><code>VECTOR_MEMORY_SIZE</code>（RU 23.4）</td><td>0</td><td>SGA の 70% まで</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S51</td></tr>
+<tr><td class="id">NEW-004</td><td><code>HYBRID_READ_ONLY</code>（RU 23.4）</td><td>本書では既定値未採取</td><td>PDB のハイブリッド読み取り専用モード</td><td>PDB</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-005</td><td><code>INMEMORY_OPTIMIZED_DATE</code>（RU 23.4）</td><td>本書では既定値未採取</td><td>In-Memory の日付最適化</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-006</td><td><code>JSON_BEHAVIOR</code>／<code>JSON_EXPRESSION_CHECK</code>（RU 23.4）</td><td>本書では既定値未採取</td><td>SQL/JSON の実行時挙動制御</td><td>セッション・システム</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-007</td><td><code>MEMOPTIMIZE_WRITES</code>／<code>MEMOPTIMIZE_WRITE_AREA_SIZE</code>（RU 23.4）</td><td>本書では既定値未採取</td><td>Fast Ingest 構成</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-008</td><td><code>MLE_PROG_LANGUAGES</code>（RU 23.4）</td><td><code>ALL</code></td><td><code>ALL</code>／<code>JAVASCRIPT</code>／<code>OFF</code></td><td>セッション・システム</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">NEW-009</td><td><code>PRIORITY_TXNS_MODE</code>（RU 23.4）</td><td><code>ROLLBACK</code></td><td><code>ROLLBACK</code>／<code>TRACK</code>。RAC は全インスタンス同一</td><td>システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S53</td></tr>
+<tr><td class="id">NEW-010</td><td><code>PRIORITY_TXNS_HIGH_WAIT_TARGET</code></td><td>本書では既定値未採取</td><td>HIGH 優先度トランザクションの最大待機目標</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S53</td></tr>
+<tr><td class="id">NEW-011</td><td><code>PRIORITY_TXNS_MEDIUM_WAIT_TARGET</code></td><td>本書では既定値未採取</td><td>MEDIUM 優先度の最大待機目標</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S53</td></tr>
+<tr><td class="id">NEW-012</td><td><code>TXN_PRIORITY</code></td><td>本書では既定値未採取</td><td>HIGH／MEDIUM／LOW</td><td>セッション</td><td><span class="tag na">未確認</span></td><td class="src">S53</td></tr>
+<tr><td class="id">NEW-013</td><td><code>SQL_TRANSPILER</code>（RU 23.4）</td><td><code>OFF</code></td><td><code>ON</code>／<code>OFF</code></td><td>セッション・システム・PDB</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">NEW-014</td><td><code>TABLESPACE_ENCRYPTION</code>（RU 23.4）</td><td>クラウド AUTO_ENABLE／オンプレ MANUAL_ENABLE</td><td>3 値。静的</td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S52</td></tr>
+<tr><td class="id">NEW-015</td><td><code>TRUE_CACHE</code>（RU 23.4）</td><td><code>false</code></td><td><code>true</code>／<code>false</code>。<b>変更不可</b>、PDB 不可</td><td>インスタンス</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">NEW-016</td><td><code>IDENTITY_PROVIDER_TYPE</code>／<code>IDENTITY_PROVIDER_CONFIG</code>（RU 23.4）</td><td>本書では既定値未採取</td><td>外部 ID プロバイダ連携</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-017</td><td><code>UNIFIED_AUDIT_TRAIL_EXCLUDE_COLUMNS</code>（RU 23.6）</td><td>本書では既定値未採取</td><td>監査証跡から除外する列</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-018</td><td><code>PLSQL_FUNCTION_DYNAMIC_STATS</code>（RU 23.8）</td><td>本書では既定値未採取</td><td>PL/SQL 関数の動的統計</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-019</td><td><code>ALERT_LOG_MAX_SIZE</code>／<code>DEBUG_LOG_MAX_SIZE</code>（RU 23.9）</td><td>本書では既定値未採取</td><td>アラートログ・デバッグログの最大サイズ</td><td>バイト</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-020</td><td><code>MFA_DUO_API_HOST</code> ほか <code>MFA_*</code>（RU 23.9）</td><td>本書では既定値未採取</td><td>Cisco Duo／OCI IAM／SMTP 設定</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-021</td><td><code>CALENDAR_FISCAL_YEAR_START</code>（RU 23.26.1）</td><td>本書では既定値未採取</td><td>会計年度の開始指定</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-022</td><td><code>SAGA_MSG_FRAMEWORK</code>（RU 23.26.1）</td><td>本書では既定値未採取</td><td>Saga 基盤のキューイング方式</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-023</td><td><code>STANDBY_PARSE_LIMIT_SECONDS</code>（RU 23.26.1）</td><td>本書では既定値未採取</td><td>スタンバイでの解析時間上限</td><td>秒</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-024</td><td><code>IDENTITY_PROVIDER_OAUTH_CONFIG</code>（RU 23.26.2）</td><td>本書では既定値未採取</td><td>OCI IAM の OAuth 2.0 構成</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-025</td><td><code>ROW_MOVEMENT_DEFAULT</code>（RU 23.26.2）</td><td>本書では既定値未採取</td><td>行移動の既定挙動を上書き</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-026</td><td><code>DATALAKE_ACCELERATOR_CONFIG</code>（RU 23.26.3）</td><td>本書では既定値未採取</td><td>Data Lake Accelerator 構成</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-027</td><td><code>LOG_REDO_PRIORITIZATION</code>（RU 23.26.3）</td><td>本書では既定値未採取</td><td>ログバッファ空き容量に基づく REDO 優先制御</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-028</td><td><code>PDB_TDE_KEY_TRANSPORT_ON_REKEY</code>（RU 23.26.3）</td><td>本書では既定値未採取</td><td>再鍵時の TDE キー転送制御（Data Guard）</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-029</td><td><code>REDO_GENERATION_KBPS_MAX</code>（RU 23.26.3）</td><td>本書では既定値未採取</td><td>REDO 生成レートの上限</td><td>KB/s</td><td><span class="tag na">未確認</span></td><td class="src">S21</td></tr>
+<tr><td class="id">NEW-030</td><td><code>TIME_AT_DBTIMEZONE</code></td><td>既定は従来動作（OS 時刻）</td><td>SYSDATE／SYSTIMESTAMP を PDB タイムゾーンに従わせる</td><td>PDB</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+
+<tr class="grp"><td colspan="7">PHY｜物理上限</td></tr>
+<tr><td class="id">PHY-001</td><td>制御ファイルの最小数</td><td>1（2 以上を強く推奨）</td><td>別デバイスへの多重化を推奨</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-002</td><td>制御ファイルの最大サイズ</td><td>201,031,680 論理ブロック</td><td>—</td><td>ブロック</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-003</td><td>データブロックサイズ（最小）</td><td>2,048 バイト</td><td>OS の物理ブロックサイズの倍数</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-004</td><td>データブロックサイズ（最大）</td><td>32 KB</td><td>OS 依存</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-005</td><td>データファイルあたりの最大ブロック数</td><td>通常 2<sup>22</sup>−1</td><td>プラットフォーム依存</td><td>ブロック</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-006</td><td>表領域あたりのデータファイル数</td><td>通常 1,023</td><td>OS 依存</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-007</td><td>データベースあたりのデータファイル数</td><td>65,533</td><td>OS により少ない場合あり</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-008</td><td>データベースあたりの表領域数</td><td>64 K</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-009</td><td>BIGFILE 表領域のブロック数</td><td>約 2<sup>32</sup>（約 40 億）</td><td>8K ブロックで 32 TB、32K ブロックで 128 TB</td><td>ブロック</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-010</td><td>SMALLFILE 表領域</td><td>1,023 ファイル × 約 2<sup>22</sup> ブロック</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-011</td><td>REDO ログファイル最小サイズ</td><td>4 MB</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-012</td><td>REDO ログファイル最大サイズ</td><td>OS 上限（通常 2 TB）</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-013</td><td>REDO ログファイル数</td><td><code>MAXLOGFILES</code>（<code>CREATE DATABASE</code>）で決定</td><td>グループあたりのメンバー数に定義上の上限なし</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-014</td><td>ディクショナリ管理表領域のエクステント上限</td><td>4 GB × 物理ブロックサイズ（K/M 修飾子あり）</td><td>修飾子なしは 4 GB</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-015</td><td>ローカル管理（UNIFORM）表領域のエクステント上限</td><td>256 KB × 物理ブロックサイズ</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-016</td><td>データファイル最大サイズ</td><td>OS のファイルサイズ上限</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+<tr><td class="id">PHY-017</td><td><code>MAXEXTENTS</code></td><td>表領域の既定記憶域または <code>DB_BLOCK_SIZE</code> から導出</td><td>上限は未定義</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S09</td></tr>
+
+<tr class="grp"><td colspan="7">LOG｜論理上限</td></tr>
+<tr><td class="id">LOG-001</td><td>表あたりの列数</td><td>1,000（<code>MAX_COLUMNS=STANDARD</code>）</td><td><code>EXTENDED</code> で 4,096（26ai 以降）</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-002</td><td>索引あたりの列数</td><td>32</td><td>—</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-003</td><td>ビットマップ索引の列数</td><td>30</td><td>—</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-004</td><td>索引キーの合計サイズ</td><td>ブロックサイズの約 75%（オーバーヘッド控除）</td><td>8K ブロックで約 6 KB</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-005</td><td>表・索引あたりのパーティション数</td><td>1024K − 1（1,048,575）</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-006</td><td>コンポジット表のサブパーティション数</td><td>1024K − 1</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-007</td><td>パーティションキーの列数</td><td>16</td><td>—</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-008</td><td>線形パーティションキーの長さ</td><td>4 KB − オーバーヘッド</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-009</td><td>データベースあたりの制約数</td><td>4,294,967,293</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-010</td><td>ディクショナリ管理オブジェクト数</td><td>4,254,950,911 − オーバーヘッド</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-011</td><td>ユーザー・ロールの最大数</td><td>2,147,483,638</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-012</td><td>WHERE 句の副問い合わせネスト</td><td>255</td><td>—</td><td>段</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-013</td><td>クラスタ表あたりの表数</td><td>32</td><td>—</td><td>表</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-014</td><td>セッションあたりの一時表領域数</td><td>16</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-015</td><td>ストアドパッケージの最大サイズ</td><td>約 6,000,000 行</td><td>—</td><td>行</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-016</td><td>SCN の最大値</td><td>9,223,090,561,878,065,152</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-017</td><td>表あたりの索引数／行数／DB あたりの表数</td><td>定義なし（Not defined）</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S10</td></tr>
+<tr><td class="id">LOG-018</td><td>識別子の最大長</td><td>128 バイト（12.2 以降）</td><td>12.1 以前は 30 バイト</td><td>バイト</td><td><span class="tag dt">参考</span></td><td class="src">S02</td></tr>
+
+<tr class="grp"><td colspan="7">DTY｜データ型上限</td></tr>
+<tr><td class="id">DTY-001</td><td><code>VARCHAR2</code></td><td>4,000 バイト</td><td><code>MAX_STRING_SIZE=EXTENDED</code> で 32,767 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-002</td><td><code>NVARCHAR2</code></td><td>4,000 バイト</td><td>EXTENDED で 32,767 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-003</td><td><code>CHAR</code>／<code>NCHAR</code></td><td>2,000 バイト</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-004</td><td><code>RAW</code></td><td>2,000 バイト</td><td>EXTENDED で 32,767 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-005</td><td><code>NUMBER</code> の精度</td><td>38 桁</td><td>値域 ±9.99…×10<sup>125</sup></td><td>桁</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-006</td><td><code>BLOB</code>／<code>CLOB</code>／<code>NCLOB</code></td><td>(4 GB − 1) × <code>DB_BLOCK_SIZE</code></td><td>8 TB 〜 128 TB</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-007</td><td><code>BFILE</code></td><td>2<sup>64</sup> バイトまたは OS 上限</td><td>ファイル名 255 文字、ディレクトリ名 128 バイト</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-008</td><td><code>BFILE</code> の同時オープン数</td><td><code>SESSION_MAX_OPEN_FILES</code> に依存</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-009</td><td><code>LONG</code></td><td>2 GB − 1</td><td>非推奨。LOB へ移行</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-010</td><td><code>JSON</code></td><td>32 MB</td><td>—</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-011</td><td>リテラルの最大サイズ</td><td>4,000 文字</td><td>—</td><td>文字</td><td><span class="tag ok">公式</span></td><td class="src">S19</td></tr>
+<tr><td class="id">DTY-012</td><td>インライン LOB の最大サイズ（26ai）</td><td>8,000 バイト</td><td>従来より拡大</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">DTY-013</td><td><code>BOOLEAN</code></td><td>23ai／26ai で追加</td><td>SQL の型として使用可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">DTY-014</td><td>既定キャラクタセット</td><td>AL32UTF8（推奨）</td><td>CDB 単位で決定</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">DTY-015</td><td>Unicode 対応（26ai）</td><td>Unicode 15.0／17.0、GB18030-2022、IVS 対応</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+
+<tr class="grp"><td colspan="7">VEC｜ベクトル・AI</td></tr>
+<tr><td class="id">VEC-001</td><td><code>VECTOR</code> 型の構文</td><td><code>VECTOR[(次元数, 要素形式, 格納形式)]</code></td><td>すべて省略可（任意次元・任意形式）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-002</td><td>要素形式</td><td><code>FLOAT32</code>（既定）</td><td><code>INT8</code>／<code>FLOAT32</code>／<code>FLOAT64</code>／<code>BINARY</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-003</td><td>格納形式</td><td><code>DENSE</code>（既定）</td><td><code>DENSE</code>／<code>SPARSE</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-004</td><td>次元数（非 BINARY）</td><td>—</td><td>1 〜 65,535</td><td>次元</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-005</td><td>次元数（BINARY）</td><td>—</td><td>8 〜 65,528（8 の倍数）</td><td>次元</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-006</td><td>次元数違反時のエラー</td><td><code>ORA-51801</code>／<code>ORA-51813</code></td><td>後者は BINARY が 8 の倍数でない場合</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-007</td><td>VECTOR の内部格納</td><td>SecureFile BLOB</td><td>DENSE サイズ＝件数×次元×要素バイト数</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-008</td><td>一般的な埋め込みベクトルのサイズ</td><td>1.5 KB 〜 12 KB</td><td>モデル依存</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-009</td><td>VECTOR が使用できない箇所</td><td>PK／FK／UNIQUE／CHECK、ORDER BY／GROUP BY／COUNT DISTINCT／比較演算子</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-010</td><td>VECTOR 非対応の表種別</td><td>IOT／クラスタ表／グローバル一時表／パーティションキー</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-011</td><td>SPARSE ベクトルの索引制限</td><td>IVF 索引は使用不可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-012</td><td>次元値の NULL</td><td>不可（ベクトル全体の NULL は可）</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-013</td><td>HNSW 索引のメモリ所要量</td><td>1.3 × 件数 × 次元数 × 要素バイト数</td><td>例：100 万件×768 次元×FLOAT32 ≒ 約 4 GB</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S23</td></tr>
+<tr><td class="id">VEC-014</td><td>PDB の <code>VECTOR_MEMORY_SIZE</code> 上限</td><td>PDB の <code>SGA_TARGET</code> の 70%</td><td>—</td><td>%</td><td><span class="tag ok">公式</span></td><td class="src">S23</td></tr>
+<tr><td class="id">VEC-015</td><td>ベクトルプール不足時の挙動</td><td>IVF セントロイドはラージプールへ退避／<b>HNSW は索引作成失敗</b></td><td><code>VECTOR_MEMORY_SIZE=1</code> かつ <code>sga_target&gt;0</code> で自動拡張</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S23</td></tr>
+<tr><td class="id">VEC-016</td><td>ベクトルプールの確認ビュー</td><td><code>V$VECTOR_MEMORY_POOL</code></td><td>最初の HNSW 索引作成まで 0</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S23</td></tr>
+<tr><td class="id">VEC-017</td><td>ベクトル索引の種類</td><td>HNSW（メモリ）／IVF（ディスク）／Hybrid Vector Index</td><td>26ai でローカル HNSW・スカラー量子化・RAC 分散に対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S23</td></tr>
+<tr><td class="id">VEC-018</td><td>距離メトリック</td><td>ユークリッド／二乗ユークリッド／コサイン／内積／マンハッタン／ハミング／ジャカード</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-019</td><td>検索構文</td><td><code>FETCH EXACT FIRST n ROWS ONLY</code>／<code>FETCH APPROXIMATE FIRST n ROWS ONLY WITH TARGET ACCURACY x</code></td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S22</td></tr>
+<tr><td class="id">VEC-020</td><td>埋め込み生成</td><td>In-Database ONNX または外部生成</td><td>26ai で ONNX モデルが DB オブジェクト化</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S22</td></tr>
+<tr><td class="id">VEC-021</td><td>Select AI Agent の必要バージョン</td><td>19c 19.29 以降または 26ai 23.26 以降</td><td>主たる提供先は Autonomous AI Database</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S66</td></tr>
+
+<tr class="grp"><td colspan="7">PDB｜マルチテナント</td></tr>
+<tr><td class="id">PDB-001</td><td>対応アーキテクチャ</td><td>CDB のみ（21c 以降）</td><td>非 CDB は存在しない</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-002</td><td><code>MAX_PDBS</code> の既定値</td><td>エディションにより 5／254／4098</td><td>範囲 0 〜 既定値</td><td>個／CDB</td><td><span class="tag ok">公式</span></td><td class="src">S15</td></tr>
+<tr><td class="id">PDB-003</td><td><code>MAX_PDBS</code> の設定方法</td><td><code>ALTER SYSTEM SET MAX_PDBS=n SCOPE=SPFILE SID='*'</code></td><td>CDB ルートまたはアプリケーションルートで実行</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S15</td></tr>
+<tr><td class="id">PDB-004</td><td><code>MAX_PDBS</code> のカウント対象外</td><td>PDB$SEED／アプリケーションシード／アプリケーションルートクローン</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S15</td></tr>
+<tr><td class="id">PDB-005</td><td>ライセンス上の PDB 上限</td><td>オプションなし 3／EE＋Multitenant 252／EE-ES 4096</td><td>Free は 16 とされる</td><td>個</td><td><span class="tag dt">参考</span></td><td class="src">S13</td></tr>
+<tr><td class="id">PDB-006</td><td>CDB に必須のコンテナ</td><td>CDB$ROOT（1 個）／PDB$SEED（1 個）</td><td>PDB$SEED は変更・削除不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-007</td><td>CDB 共有の要素</td><td>インスタンス／制御ファイル／REDO／アーカイブ REDO</td><td>UNDO は既定共有（ローカル UNDO 構成で PDB 別）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-008</td><td>PDB 固有の要素</td><td>データファイル／表領域／スキーマ／ローカルユーザー</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-009</td><td>共通ユーザーの命名</td><td><code>C##</code> 接頭辞</td><td>SYS は共通ユーザー</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-010</td><td>PDB 間アクセス</td><td>データベースリンクが必要</td><td>例外：<code>CONTAINERS()</code> 句、アプリケーションコンテナのデータリンク</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-011</td><td>PDB の自動オープン</td><td>保存状態（SAVE STATE）の設定が必要</td><td><b>PDB 単位 Data Guard 構成では非サポート</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">PDB-012</td><td>アプリケーションコンテナ</td><td>アプリケーションルート＋アプリケーション PDB</td><td>CDB あたり 0 個以上</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-013</td><td>PDB 名の名前空間</td><td>CDB 内で一意（大文字小文字を区別しない）</td><td>ネットサービス名の規則に従う</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-014</td><td>キャラクタセットの決定単位</td><td>CDB</td><td>AL32UTF8 推奨</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">PDB-015</td><td>PDB のタイムゾーン（26ai）</td><td>PDB 単位で SYSDATE／SYSTIMESTAMP を管理可能</td><td>既定は従来動作</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+
+<tr class="grp"><td colspan="7">PRF｜プロファイル（パスワード・リソース）</td></tr>
+<tr><td class="id">PRF-001</td><td><code>FAILED_LOGIN_ATTEMPTS</code>（DEFAULT）</td><td>10 回</td><td>整数または UNLIMITED</td><td>回</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-002</td><td><code>PASSWORD_LIFE_TIME</code>（DEFAULT）</td><td>180 日</td><td>日数または UNLIMITED（最大 24,855 日）</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-003</td><td><code>PASSWORD_GRACE_TIME</code>（DEFAULT）</td><td>7 日</td><td>—</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-004</td><td><code>PASSWORD_LOCK_TIME</code>（DEFAULT）</td><td>1 日</td><td>—</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-005</td><td><code>PASSWORD_REUSE_TIME</code>（DEFAULT）</td><td>UNLIMITED</td><td>—</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-006</td><td><code>PASSWORD_REUSE_MAX</code>（DEFAULT）</td><td>UNLIMITED</td><td>—</td><td>回</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-007</td><td><code>PASSWORD_VERIFY_FUNCTION</code>（DEFAULT）</td><td>NULL（検証なし）</td><td><code>ora12c_verify_function</code> 等を割当可能</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-008</td><td><code>INACTIVE_ACCOUNT_TIME</code>（DEFAULT）</td><td>UNLIMITED</td><td>設定時の最小値は 15 日</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-009</td><td><code>PASSWORD_ROLLOVER_TIME</code>（DEFAULT）</td><td>0（無効）</td><td>最小 1 時間（1/24）</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-010</td><td>DEFAULT プロファイルのリソース制限</td><td>UNLIMITED（初期状態）</td><td><code>SESSIONS_PER_USER</code>／<code>CPU_PER_SESSION</code>／<code>IDLE_TIME</code>／<code>CONNECT_TIME</code> 等</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-011</td><td>時間系パラメータの最大値</td><td>24,855 日</td><td>—</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S56</td></tr>
+<tr><td class="id">PRF-012</td><td>リソース制限の有効化</td><td><code>RESOURCE_LIMIT</code>（12.1 以降は常に有効）</td><td>本書では既定値未採取</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S56</td></tr>
+
+<tr class="grp"><td colspan="7">AUD｜監査・AWR・診断</td></tr>
+<tr><td class="id">AUD-001</td><td>AWR スナップショット間隔（既定）</td><td>60 分</td><td><code>DBMS_WORKLOAD_REPOSITORY.MODIFY_SNAPSHOT_SETTINGS</code>（分単位）</td><td>分</td><td><span class="tag ok">公式</span></td><td class="src">S57</td></tr>
+<tr><td class="id">AUD-002</td><td>AWR 保持期間（既定）</td><td>8 日</td><td>同上で変更</td><td>日</td><td><span class="tag ok">公式</span></td><td class="src">S57</td></tr>
+<tr><td class="id">AUD-003</td><td>AWR／ASH／ADDM のライセンス</td><td>Diagnostics Pack（有償・EE のみ）</td><td>SE2 では利用不可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">AUD-004</td><td>SQL Tuning Advisor 等</td><td>Tuning Pack（Diagnostics Pack が前提）</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">AUD-005</td><td>統合監査のオーバーヘッド目安</td><td>数百イベント/秒で CPU 約 1%</td><td>36 万件/時で 1 桁%、180 万件/時でも 1 桁%</td><td>%</td><td><span class="tag dt">参考</span></td><td class="src">S30</td></tr>
+<tr><td class="id">AUD-006</td><td>監査ポリシーの絞り込み</td><td><code>ONLY TOPLEVEL</code>、条件付きポリシー</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">AUD-007</td><td>監査証跡のパージ</td><td><code>DBMS_AUDIT_MGMT.SET_AUDIT_TRAIL_PROPERTY</code>（パージジョブ）</td><td>格納先変更は <code>SET_AUDIT_TRAIL_LOCATION</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">AUD-008</td><td>従来型監査からの移行支援</td><td>MOS ノート 2909718.1 の構文コンバータ</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S30</td></tr>
+<tr><td class="id">AUD-009</td><td>診断情報の格納先</td><td>ADR（<code>ADR_BASE/diag/rdbms/DB_NAME/SID</code>）</td><td>アラートログ／attention log／DDL log／トレース</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+<tr><td class="id">AUD-010</td><td>トレースファイルのセグメント上限</td><td>最大 5 セグメント</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+<tr><td class="id">AUD-011</td><td>列レベルのオブジェクト監査</td><td>26ai で追加</td><td>表・ビューの列単位で監査</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+
+<tr class="grp"><td colspan="7">HAV｜高可用性・分散</td></tr>
+<tr><td class="id">HAV-001</td><td>Data Guard のスタンバイ最大数</td><td>30</td><td>1 構成あたり。プライマリは 1</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">HAV-002</td><td>スタンバイの種類</td><td>物理／論理／スナップショット</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">HAV-003</td><td>REDO 転送モード</td><td>SYNC／ASYNC／FASTSYNC</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">HAV-004</td><td>保護モード</td><td>最大保護／最大可用性／最大パフォーマンス（既定）</td><td>最大保護はスタンバイ書き込み不可時にプライマリを停止</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">HAV-005</td><td>自動フェイルオーバー</td><td>Fast-Start Failover（Broker 必須）</td><td>DGMGRL／OEM で管理</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36</td></tr>
+<tr><td class="id">HAV-006</td><td>Active Data Guard の機能</td><td>読み取り、DML リダイレクト、Far Sync、自動ブロック修復</td><td><b>有償オプション</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S36,S13</td></tr>
+<tr><td class="id">HAV-007</td><td>RAC のインターコネクト</td><td>専用プライベートネットワーク（UDP 既定、RDS も可）</td><td>クロスケーブルは非サポート</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-008</td><td>SCAN の IP 数</td><td>3（ラウンドロビン DNS）</td><td>—</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-009</td><td>RAC インスタンスごとの必須要素</td><td>REDO スレッド／UNDO 表領域</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-010</td><td>Grid Infrastructure のバージョン要件</td><td>クラスタ内の最上位 DB バージョン以上</td><td>19c と 26ai 混在なら GI は 26ai</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-011</td><td>RAC の既定サービス</td><td><code>DB_NAME.DB_DOMAIN</code></td><td>業務利用は非推奨（保守用）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-012</td><td>26ai で廃止された RAC 機能</td><td>Policy-managed 配置／ベンダークラスタウェア／QoS Management</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37</td></tr>
+<tr><td class="id">HAV-013</td><td>Globally Distributed Database のレプリケーション</td><td>Raft レプリケーション（26ai）／Data Guard</td><td><b>HA 用 GoldenGate レプリケーションは廃止</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S06</td></tr>
+<tr><td class="id">HAV-014</td><td>True Cache</td><td><code>TRUE_CACHE=true</code> のインスタンス</td><td>読み取り専用。変更不可パラメータ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">HAV-015</td><td>SE2 向け HA</td><td>Standard Edition High Availability</td><td>26ai で DBCA 対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+
+<tr class="grp"><td colspan="7">FRE｜Free 版・インストール要件</td></tr>
+<tr><td class="id">FRE-001</td><td>Free の CPU 上限</td><td>2 コア</td><td>超過分は使用しない</td><td>コア</td><td><span class="tag ok">公式</span></td><td class="src">S11</td></tr>
+<tr><td class="id">FRE-002</td><td>Free のメモリ上限</td><td>2 GB</td><td>—</td><td>GB</td><td><span class="tag ok">公式</span></td><td class="src">S11</td></tr>
+<tr><td class="id">FRE-003</td><td>Free のユーザーデータ上限</td><td>12 GB</td><td>超過時 <code>ORA-12954</code></td><td>GB</td><td><span class="tag ok">公式</span></td><td class="src">S11</td></tr>
+<tr><td class="id">FRE-004</td><td>Free のインストール数</td><td>1 論理環境（VM／コンテナ／物理）に 1</td><td>違反時 <code>ORA-00442</code></td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S11</td></tr>
+<tr><td class="id">FRE-005</td><td>Free の制限解除</td><td>EE へのアップグレード</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S11</td></tr>
+<tr><td class="id">FRE-006</td><td>インストール時の最小 RAM（DB）</td><td>1 GB（推奨 2 GB）</td><td>—</td><td>GB</td><td><span class="tag ok">公式</span></td><td class="src">S63</td></tr>
+<tr><td class="id">FRE-007</td><td>Grid Infrastructure の RAM 要件</td><td>8 GB 以上</td><td>—</td><td>GB</td><td><span class="tag ok">公式</span></td><td class="src">S63</td></tr>
+<tr><td class="id">FRE-008</td><td>画面解像度</td><td>1024×768 以上</td><td>サイレント／VNC 利用時は不要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S63</td></tr>
+<tr><td class="id">FRE-009</td><td>ランレベル</td><td>3 または 5</td><td>Linux</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S63</td></tr>
+<tr><td class="id">FRE-010</td><td>スワップ・ディスク容量・/tmp 要件</td><td>本書では未採取</td><td>インストールガイドの該当章を参照</td><td>—</td><td><span class="tag na">未確認</span></td><td class="src">S63</td></tr>
+<tr><td class="id">FRE-011</td><td>26ai の GA プラットフォーム</td><td>Linux x86-64（2026-01-27）</td><td>他は順次（時期は未確認）</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S08</td></tr>
+
+<tr class="grp"><td colspan="7">DEP｜非推奨・廃止</td></tr>
+<tr><td class="id">DEP-001</td><td>従来型監査</td><td>26ai で廃止</td><td>統合監査へ移行。既存は削除のみ可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-002</td><td>DBUA・手動アップグレード</td><td>26ai で廃止</td><td>AutoUpgrade／Replay Upgrade のみ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-003</td><td>旧エクスポート <code>exp</code></td><td>26ai で廃止</td><td><code>expdp</code>（Data Pump）へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-004</td><td>EM Database Express</td><td>26ai で廃止（21c で非推奨）</td><td>OCI DB Management／EM Cloud Control／SQL Developer へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-005</td><td>Data Recovery Advisor</td><td>26ai で廃止</td><td><code>LIST/ADVISE/REPAIR/CHANGE FAILURE</code> が使用不可。代替なし</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35,S06</td></tr>
+<tr><td class="id">DEP-006</td><td>TLS 1.0／1.1</td><td>26ai で廃止</td><td>TLS 1.2／1.3 を使用</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-007</td><td>32 ビット Oracle DB クライアント</td><td>26ai で廃止</td><td>64 ビットへ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-008</td><td>Oracle Database 10G パスワードベリファイア</td><td>26ai で廃止</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-009</td><td><code>ENCRYPTION_WALLET_LOCATION</code></td><td>26ai で廃止</td><td><code>WALLET_ROOT</code> へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-010</td><td><code>ADD_SSLV3_TO_DEFAULT</code>（SSLv3）</td><td>26ai で廃止</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-011</td><td>3DES（FIPS 140-3 モード）</td><td>廃止</td><td>AES へ。19.22 以前のウォレットは変換</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S20</td></tr>
+<tr><td class="id">DEP-012</td><td>ストアドアウトライン</td><td>26ai が最終リリース</td><td>SQL 計画ベースラインへ移行</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-013</td><td>Enterprise User Security（EUS）</td><td>非推奨</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-014</td><td>SQLJ／Messaging Gateway／<code>DBMS_HANG_MANAGER</code></td><td>非推奨</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-015</td><td>JDBC-OCI（Thick）ドライバ</td><td>非推奨</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-016</td><td>OPatch／OPatchAuto の out-of-place パッチ適用</td><td>非推奨</td><td>Gold Image ベースへ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-017</td><td>Zero Downtime Upgrade（ZDU）</td><td>非推奨</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-018</td><td>Oracle OLAP</td><td>非推奨期間の延長</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-019</td><td><code>V$PQ_SLAVE</code>／<code>V$RECOVERY_SLAVE</code></td><td>非推奨ビュー</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-020</td><td><code>DBMS_JOB</code></td><td>非推奨（12.2 以降）</td><td><code>DBMS_SCHEDULER</code> へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S65</td></tr>
+<tr><td class="id">DEP-021</td><td><code>DBMS_AUDIT_MGMT.FLUSH_UNIFIED_AUDIT_TRAIL</code></td><td>26ai で廃止</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S20</td></tr>
+<tr><td class="id">DEP-022</td><td><code>AUDIT_TRAIL_WRITE</code> モード</td><td>26ai で廃止</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S20</td></tr>
+<tr><td class="id">DEP-023</td><td>Globally Distributed DB の GoldenGate HA レプリケーション</td><td>26ai で廃止</td><td>Raft レプリケーション等へ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S06</td></tr>
+<tr><td class="id">DEP-024</td><td>非 CDB アーキテクチャ</td><td>21c で廃止</td><td>CDB のみ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S14</td></tr>
+<tr><td class="id">DEP-025</td><td><code>CURSOR_SHARING=SIMILAR</code></td><td>現行の選択肢から削除済み</td><td><code>EXACT</code>／<code>FORCE</code> のみ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S48</td></tr>
+
+<tr class="grp"><td colspan="7">MSS｜SQL Server 対比数値</td></tr>
+<tr><td class="id">MSS-001</td><td>表あたりの列数</td><td>SQL Server：1,024（スパース列セット 30,000）</td><td>Oracle：1,000／EXTENDED 4,096</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-002</td><td>索引キーの列数</td><td>SQL Server：32</td><td>Oracle：32（ビットマップ 30）</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-003</td><td>索引キーのサイズ</td><td>SQL Server：クラスタ化 900／非クラスタ化 1,700 バイト</td><td>Oracle：ブロックサイズの約 75%</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-004</td><td>行サイズ</td><td>SQL Server：8,060 バイト</td><td>Oracle：ブロック依存（超過時は行連鎖）</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S61,S33</td></tr>
+<tr><td class="id">MSS-005</td><td>ページ／ブロックサイズ</td><td>SQL Server：8 KB 固定</td><td>Oracle：既定 8 KB（2K〜32K で作成時決定）</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S61,S44</td></tr>
+<tr><td class="id">MSS-006</td><td>識別子長</td><td>SQL Server：128 文字</td><td>Oracle：128 バイト（12.2 以降）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S61,S02</td></tr>
+<tr><td class="id">MSS-007</td><td>DB サイズ</td><td>SQL Server：524,272 TB</td><td>Oracle：BIGFILE 1 表領域で 32 TB（8K）〜128 TB（32K）、表領域 64K</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S61,S09</td></tr>
+<tr><td class="id">MSS-008</td><td>DB／インスタンス数</td><td>SQL Server：1 インスタンスに 32,767 DB、1 台 50 インスタンス</td><td>Oracle：1 インスタンス 1 CDB、PDB は MAX_PDBS 依存</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S61,S15</td></tr>
+<tr><td class="id">MSS-009</td><td>ファイル数</td><td>SQL Server：1 DB に 32,767 ファイル</td><td>Oracle：1 DB に 65,533、1 表領域に通常 1,023</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S61,S09</td></tr>
+<tr><td class="id">MSS-010</td><td>パーティション数</td><td>SQL Server：15,000</td><td>Oracle：1024K−1</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-011</td><td>ユーザー接続数</td><td>SQL Server：32,767</td><td>Oracle：<code>SESSIONS</code> 最大 262,143</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S61,S43</td></tr>
+<tr><td class="id">MSS-012</td><td>文字列型</td><td>SQL Server：varchar 8,000／varchar(max) 2 GB</td><td>Oracle：VARCHAR2 4,000（EXTENDED 32,767）／CLOB 8 TB〜</td><td>バイト</td><td><span class="tag ok">公式</span></td><td class="src">S61,S19</td></tr>
+<tr><td class="id">MSS-013</td><td>数値精度</td><td>SQL Server：decimal 38 桁</td><td>Oracle：NUMBER 38 桁</td><td>桁</td><td><span class="tag ok">公式</span></td><td class="src">S61,S19</td></tr>
+<tr><td class="id">MSS-014</td><td>副問い合わせのネスト</td><td>SQL Server：32</td><td>Oracle：255（WHERE 句）</td><td>段</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-015</td><td>ストアドプロシージャの引数</td><td>SQL Server：2,100</td><td>Oracle：本書では未採取</td><td>個</td><td><span class="tag na">未確認</span></td><td class="src">S61</td></tr>
+<tr><td class="id">MSS-016</td><td>非クラスタ化索引数</td><td>SQL Server：999</td><td>Oracle：表あたりの索引数は定義なし</td><td>個</td><td><span class="tag ok">公式</span></td><td class="src">S61,S10</td></tr>
+<tr><td class="id">MSS-017</td><td>既定の分離レベル</td><td>SQL Server：READ COMMITTED（既定はロック方式）</td><td>Oracle：READ COMMITTED（常に MVCC）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S62,S29</td></tr>
+<tr><td class="id">MSS-018</td><td>READ UNCOMMITTED／REPEATABLE READ</td><td>SQL Server：あり</td><td>Oracle：<b>なし</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S62,S29</td></tr>
+<tr><td class="id">MSS-019</td><td>ロックエスカレーション</td><td>SQL Server：あり</td><td>Oracle：<b>なし</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S62,S29</td></tr>
+<tr><td class="id">MSS-020</td><td>デッドロック時の巻き戻し範囲</td><td>SQL Server：トランザクション全体</td><td>Oracle：該当文のみ（<code>ORA-00060</code>）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S62,S29</td></tr>
+<tr><td class="id">MSS-021</td><td>行バージョンの格納先</td><td>SQL Server：tempdb のバージョンストア</td><td>Oracle：UNDO 表領域</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S62,S29</td></tr>
+<tr><td class="id">MSS-022</td><td>既定ポート</td><td>SQL Server：TCP 1433</td><td>Oracle：TCP 1521</td><td>ポート</td><td><span class="tag dt">参考</span></td><td class="src">S02</td></tr>
+<tr><td class="id">MSS-023</td><td>性能履歴の標準機能</td><td>SQL Server：クエリストア（追加費用なし）</td><td>Oracle：AWR（<b>Diagnostics Pack が必要</b>）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13,S57</td></tr>
+<tr><td class="id">MSS-024</td><td>パーティショニングの課金</td><td>SQL Server：標準機能（2016 SP1 以降は Standard も可）</td><td>Oracle：<b>有償オプション</b></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S13</td></tr>
+<tr><td class="id">MSS-025</td><td>クラスタ構成</td><td>SQL Server：FCI（待機系は非アクティブ）</td><td>Oracle：RAC（全ノードアクティブ、有償オプション）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S37,S13</td></tr>
+
+<tr class="grp"><td colspan="7">BKP｜バックアップ・リカバリ・データ移送</td></tr>
+<tr><td class="id">BKP-001</td><td>バックアップツール</td><td>RMAN（<code>rman target /</code>）</td><td>バックアップセット／イメージコピー</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-002</td><td>増分バックアップのレベル</td><td>レベル 0／1</td><td>累積・差分。ブロック変更トラッキングで高速化</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-003</td><td>RMAN リポジトリ</td><td>制御ファイル（既定）</td><td>リカバリカタログ（別 DB のスキーマ）も選択可</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-004</td><td>保存方針の設定</td><td><code>CONFIGURE RETENTION POLICY</code></td><td>アーカイバルバックアップは対象外にできる</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-005</td><td>破損ブロックの記録先</td><td><code>V$DATABASE_BLOCK_CORRUPTION</code></td><td><code>VALIDATE</code>／<code>BACKUP VALIDATE</code> で検出</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-006</td><td>ブロック単位の復旧</td><td><code>RECOVER BLOCK</code></td><td>ファイルをオフラインにせず修復</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-007</td><td>フラッシュバックログの既定配置</td><td>高速リカバリ領域（FRA）</td><td>26ai では FRA 外の高速ディスクに配置可能</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35,S01</td></tr>
+<tr><td class="id">BKP-008</td><td>フラッシュバックログの既定有効性</td><td>無効（既定では取得しない）</td><td>Flashback Database 使用時に有効化</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-009</td><td>論理フラッシュバック機能</td><td>Query／Version Query／Transaction Query／Table／Drop</td><td>RMAN のリストアを伴わない</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-010</td><td>保証付き復元ポイント</td><td>Guaranteed Restore Point</td><td>指定時点への巻き戻しを保証</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-011</td><td>Data Recovery Advisor</td><td>26ai で廃止</td><td>代替機能なし</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35,S06</td></tr>
+<tr><td class="id">BKP-012</td><td>論理バックアップ</td><td>Data Pump（<code>expdp</code>／<code>impdp</code>）</td><td>物理バックアップの代替にはならない</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-013</td><td>Data Pump の 26ai 追加 TRANSFORM</td><td><code>LONG_TO_LOB</code>／<code>CONSTRAINT_NOVALIDATE</code>／<code>XMLTYPE_STORAGE_CLAUSE</code></td><td>並列索引作成パラメータも追加</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">BKP-014</td><td>ディスクバックアップの暗号化要件</td><td>Advanced Security</td><td>テープ（OSB／SBT）は不要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+<tr><td class="id">BKP-015</td><td>RMAN の不変バックアップ</td><td>26ai で追加</td><td>改変不可のバックアップ作成</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">BKP-016</td><td>クラッシュリカバリの実行主体</td><td>SMON（自動）</td><td>ロールフォワード→ロールバックの 2 フェーズ</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+<tr><td class="id">BKP-017</td><td>インスタンスリカバリが不要な停止</td><td>SHUTDOWN NORMAL／TRANSACTIONAL／IMMEDIATE</td><td>ABORT 後は必要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S34</td></tr>
+<tr><td class="id">BKP-018</td><td>ZDLRA 用 SBT ライブラリ（26ai）</td><td><code>oracle.zdlra</code> エイリアス／<code>libra.so</code>／<code>orara.dll</code></td><td>バージョン別ライブラリに対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S35</td></tr>
+
+<tr class="grp"><td colspan="7">FTR｜26ai 主要新機能チェックリスト</td></tr>
+<tr><td class="id">FTR-001</td><td>AI Vector Search（VECTOR 型・索引）</td><td>利用可</td><td><code>COMPATIBLE</code> 23.4.0 以上（新機能は 23.6.0 以上）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S22</td></tr>
+<tr><td class="id">FTR-002</td><td>Hybrid Vector Index</td><td>26ai で追加</td><td>テキスト＋ベクトルの統合索引</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-003</td><td>SPARSE／BINARY ベクトル</td><td>26ai で追加</td><td>クライアント・PL/SQL も対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-004</td><td>RAC での分散・複製 HNSW 索引</td><td>26ai で追加</td><td>スカラー量子化にも対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-005</td><td>ONNX モデルの DB オブジェクト化</td><td>26ai で追加</td><td>大規模モデル・画像トランスフォーマ対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-006</td><td>Select AI</td><td>26ai の機能領域として記載</td><td>主たる提供先は Autonomous AI Database</td><td>—</td><td><span class="tag dt">参考</span></td><td class="src">S01,S66</td></tr>
+<tr><td class="id">FTR-007</td><td>JSON Relational Duality View</td><td>利用可</td><td>26ai で計算フィールド・GraphQL 拡張・移行ツール追加</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S64</td></tr>
+<tr><td class="id">FTR-008</td><td>JSON Collection／JSON Schema</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-009</td><td>BOOLEAN データ型</td><td>利用可</td><td>SQL*Plus・各ドライバ対応</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-010</td><td><code>IF [NOT] EXISTS</code></td><td>利用可</td><td>DDL の冪等化に有効</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-011</td><td>FROM 句なし SELECT</td><td>利用可</td><td><code>DUAL</code> が不要に</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-012</td><td><code>GROUP BY</code> 別名・位置指定／<code>GROUP BY ALL</code></td><td>利用可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-013</td><td><code>QUALIFY</code> 句</td><td>利用可</td><td>分析関数の結果を直接絞り込み</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-014</td><td>Table Value Constructor</td><td>利用可</td><td><code>VALUES (...),(...)</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-015</td><td>UPDATE／DELETE の直接結合</td><td>利用可</td><td>T-SQL からの移植性が向上</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-016</td><td><code>DATEADD</code>／<code>DATEDIFF</code>／カレンダー関数／UUID 生成</td><td>利用可</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-017</td><td>Schema Annotations／Data Use Case Domains</td><td>利用可</td><td>メタデータ・業務ドメインの宣言</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-018</td><td>Assertion 制約</td><td>26ai で追加</td><td>複数表にまたがる宣言的制約</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-019</td><td>Lock-Free Reservation</td><td>26ai で追加</td><td>ホットな行の競合緩和</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-020</td><td>Priority Transactions</td><td>26ai で追加</td><td>既定 <code>ROLLBACK</code>。<code>TRACK</code> で事前評価</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S53</td></tr>
+<tr><td class="id">FTR-021</td><td>Sessionless Transactions</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-022</td><td>Wide Tables（4,096 列）</td><td><code>MAX_COLUMNS=EXTENDED</code></td><td>既定は 1,000 列</td><td>列</td><td><span class="tag ok">公式</span></td><td class="src">S01,S10</td></tr>
+<tr><td class="id">FTR-023</td><td>Partition by Expression</td><td>26ai で追加</td><td>式によるパーティション化</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-024</td><td>True Cache</td><td>26ai で追加</td><td>読み取り専用キャッシュ DB</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S54</td></tr>
+<tr><td class="id">FTR-025</td><td>Globally Distributed DB の Raft レプリケーション</td><td>26ai で追加</td><td>ディレクトリベースシャーディングも追加</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-026</td><td>SQL Firewall 同梱</td><td>26ai で追加</td><td>本体機能として提供</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S28</td></tr>
+<tr><td class="id">FTR-027</td><td>耐量子暗号（PQC）</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-028</td><td>AES-XTS による TDE 表領域暗号化</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-029</td><td>多要素認証（MFA）</td><td>26ai で追加</td><td>OCI IAM／Cisco Duo 等</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S31</td></tr>
+<tr><td class="id">FTR-030</td><td>統合メモリ管理（Unified Memory）</td><td>26ai で追加</td><td><code>MEMORY_SIZE</code></td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S16</td></tr>
+<tr><td class="id">FTR-031</td><td>Network Monitor（NMON）</td><td>26ai で追加</td><td>ヘルススコア算出</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S27</td></tr>
+<tr><td class="id">FTR-032</td><td>Oracle Update Advisor／SQL Diagnostic Report</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-033</td><td>AutoUpgrade の RU アップグレード対応</td><td>26ai で追加</td><td>REST API、TDE 環境対応、異システムへの unplug-plug</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-034</td><td>Oracle AI Database を Redis サーバとして利用</td><td>26ai で追加</td><td>—</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+<tr><td class="id">FTR-035</td><td>MLE（JavaScript）モジュール／SODA API</td><td>26ai で追加</td><td><code>MLE_PROG_LANGUAGES</code> で制御</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S54</td></tr>
+<tr><td class="id">FTR-036</td><td>SQL/PGQ（プロパティグラフ）</td><td>利用可</td><td>Spatial and Graph は追加ライセンス不要</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S13</td></tr>
+<tr><td class="id">FTR-037</td><td>Apache Iceberg／データレイク連携</td><td>26ai で追加</td><td><code>DATALAKE_ACCELERATOR_CONFIG</code>（RU 23.26.3）</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01,S21</td></tr>
+<tr><td class="id">FTR-038</td><td>TxEventQ の Kafka API</td><td>26ai で追加</td><td>Python／REST ドライバ、Saga API も追加</td><td>—</td><td><span class="tag ok">公式</span></td><td class="src">S01</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<p><b>「本書では未採取」と記した行について。</b>パラメータ名と用途は Oracle 公式ドキュメント（Database Reference の「Changes in This Release」など）で確認できていますが、既定値・範囲の個別ページを本調査では参照していない項目です。推測値を書かず未確認として明示しています。実環境では <code>V$PARAMETER</code>（<code>NAME</code>／<code>VALUE</code>／<code>DEFAULT_VALUE</code>／<code>ISDEFAULT</code>）で確認してください。</p>
+</div>
+
+<footer>
+第II編 パラメータシート（ORA-PARAM-2026-01）v1.0／2026-09-19<br>
+出典番号は<a href="03_source_list.html">別冊 出典一覧表</a>に対応。仕様の背景説明は<a href="01_technical_spec.html">第I編 技術仕様書</a>を参照。
+</footer>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var grp = document.getElementById('grp');
+  var count = document.getElementById('count');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#ps tbody tr'));
+  var dataRows = rows.filter(function (r) { return !r.classList.contains('grp'); });
+  var total = document.getElementById('total');
+  if (total) { total.textContent = dataRows.length; }
+
+  function apply() {
+    var kw = (q.value || '').trim().toLowerCase();
+    var g = grp.value;
+    var shown = 0;
+    var groupHasVisible = {};
+    dataRows.forEach(function (r) {
+      var id = r.cells[0].textContent.trim();
+      var prefix = id.split('-')[0];
+      var text = r.textContent.toLowerCase();
+      var ok = (!g || prefix === g) && (!kw || text.indexOf(kw) !== -1);
+      r.style.display = ok ? '' : 'none';
+      if (ok) { shown++; groupHasVisible[prefix] = true; }
+    });
+    rows.filter(function (r) { return r.classList.contains('grp'); }).forEach(function (r) {
+      var label = r.textContent.trim().split('｜')[0];
+      r.style.display = groupHasVisible[label] ? '' : 'none';
+    });
+    count.textContent = shown + ' / ' + dataRows.length + ' 件を表示';
+  }
+  q.addEventListener('input', apply);
+  grp.addEventListener('change', apply);
+  apply();
+})();
+</script>
+
+</div>
+</body>
+</html>
